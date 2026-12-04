@@ -1,0 +1,17 @@
+# lyam, file 1 of 2: runs each pull request's own tests with a read-only token and keeps the result as a record.
+# Commit it with lyam.yml to your default branch. lyam.yml gives the verdict when this run completes.
+name: lyam-tests
+on: [pull_request]
+permissions: {}
+concurrency:
+  group: lyam-tests-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: afelin/yam-public-lab/action@d948eef6ccedfc75e3018f507b59516635fe27ad
+        with:
+          mode: tests
