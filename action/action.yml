@@ -1,0 +1,248 @@
+name: lyam
+description: Checks each pull request and posts a verdict signed by GitHub Actions. No key, no setup.
+author: lyam
+branding:
+  icon: check-circle
+  color: green
+inputs:
+  mode:
+    description: "tests (in lyam-tests.yml, on pull_request: runs the pull request's own tests) or verdict (in lyam.yml, on workflow_run: posts the verdict)"
+    required: true
+  tally:
+    description: "on shows the repo tally under each verdict; off hides it and keeps the verdict"
+    required: false
+    default: "on"
+  settings:
+    description: "Reserved for later use; lyam ignores it today. Leave it empty."
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - name: Check the mode and the event
+      shell: bash
+      env:
+        MODE: ${{ inputs.mode }}
+      run: |
+        case "$MODE" in tests|verdict) ;; *) echo "::error::lyam: mode must be tests or verdict, not '$MODE'"; exit 1;; esac
+        if [ "$MODE" = verdict ] && [ "$GITHUB_EVENT_NAME" != workflow_run ]; then echo "::error::lyam: the verdict runs only on workflow_run, not $GITHUB_EVENT_NAME"; exit 1; fi
+        if [ "$MODE" = tests ] && [ "$GITHUB_EVENT_NAME" != pull_request ]; then echo "::error::lyam: the tests run only on pull_request, not $GITHUB_EVENT_NAME"; exit 1; fi
+    - name: Check out the pull request head for its own tests (no token is kept)
+      if: inputs.mode == 'tests'
+      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      with:
+        ref: ${{ github.event.pull_request.head.sha }}
+        fetch-depth: 0
+        persist-credentials: false
+    - name: Fetch the default branch as git data only (no checkout; the verdict never runs the pull request's code)
+      if: inputs.mode == 'verdict'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      run: |
+        auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
+        echo "::add-mask::$auth"
+        git init -q
+        git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+        GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraheader GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" \
+          git fetch -q --no-tags origin "+refs/heads/$DEFAULT_BRANCH:refs/remotes/origin/$DEFAULT_BRANCH"
+    - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      with:
+        node-version: "26"
+    - name: Keep this Node for lyam itself and find the Node version the repo asks for (.nvmrc or .node-version)
+      id: node
+      if: inputs.mode == 'tests'
+      shell: bash
+      run: |
+        echo "lyam=$(command -v node)" >> "$GITHUB_OUTPUT"
+        if [ -f .nvmrc ]; then echo "file=.nvmrc" >> "$GITHUB_OUTPUT"; elif [ -f .node-version ]; then echo "file=.node-version" >> "$GITHUB_OUTPUT"; fi
+    - name: Set up the repo's own Node version for its tests
+      if: inputs.mode == 'tests' && steps.node.outputs.file != ''
+      continue-on-error: true
+      uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      with:
+        node-version-file: ${{ steps.node.outputs.file }}
+    - name: Set up Node 24 (LTS) for the tests when the repo names no version
+      if: inputs.mode == 'tests' && steps.node.outputs.file == ''
+      uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      with:
+        node-version: "24"
+    - name: Find the lockfile (bun, pnpm or yarn is then used to install) and Python marker files
+      id: pm
+      if: inputs.mode == 'tests'
+      shell: bash
+      run: |
+        if [ -f bun.lock ] || [ -f bun.lockb ]; then echo "bun=true" >> "$GITHUB_OUTPUT"
+        elif [ -f pnpm-lock.yaml ] || [ -f yarn.lock ]; then echo "corepack=true" >> "$GITHUB_OUTPUT"; fi
+        if [ -f pyproject.toml ] || [ -f setup.py ] || [ -f setup.cfg ] || compgen -G "requirements*.txt" > /dev/null; then echo "python=true" >> "$GITHUB_OUTPUT"; fi
+    - if: inputs.mode == 'tests' && steps.pm.outputs.bun == 'true'
+      uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+    - if: inputs.mode == 'tests' && steps.pm.outputs.python == 'true'
+      uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+      with:
+        python-version: "3.x"
+    - name: Set up pnpm or yarn with corepack (the version in package.json packageManager, else corepack's default)
+      if: inputs.mode == 'tests' && steps.pm.outputs.corepack == 'true'
+      shell: bash
+      run: |
+        npm install -g corepack@0.36.0 && corepack enable || echo "::warning::lyam: corepack setup failed"
+    - name: Run the pull request's own tests, with no secret and no token
+      if: inputs.mode == 'tests'
+      shell: bash
+      env:
+        PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+        LYAM_PYTHON: ${{ steps.pm.outputs.python }}
+        LYAM_NODE: ${{ steps.node.outputs.lyam }}
+      run: |
+        cp "$GITHUB_ACTION_PATH/corerig.mjs" "$RUNNER_TEMP/corerig.mjs"
+        # A failed install is not a failed test: drop node_modules, so the record says Unverified (not installed).
+        failed() { echo "::warning::lyam: $1 failed, so the tests do not run and the result is Unverified"; rm -rf node_modules; }
+        if [ -f bun.lock ] || [ -f bun.lockb ]; then bun install --frozen-lockfile || failed "bun install --frozen-lockfile"
+        elif [ -f pnpm-lock.yaml ]; then pnpm install --frozen-lockfile || failed "pnpm install --frozen-lockfile"
+        elif [ -f yarn.lock ] && [ -f .yarnrc.yml ]; then yarn install --immutable || failed "yarn install --immutable"
+        elif [ -f yarn.lock ]; then yarn install --frozen-lockfile || failed "yarn install --frozen-lockfile"
+        elif [ -f package-lock.json ]; then npm ci || failed "npm ci"; fi
+        # Python: a failed install only warns; pytest then stops while collecting and the record says Unverified.
+        if [ "$LYAM_PYTHON" = true ]; then
+          pyfail() { echo "::warning::lyam: $1 failed, so some tests may not run and the result can be Unverified"; }
+          for f in requirements*.txt; do if [ -f "$f" ]; then python3 -m pip install -r "$f" || pyfail "pip install -r $f"; fi; done
+          if [ -f pyproject.toml ] || [ -f setup.py ]; then python3 -m pip install -e ".[test,tests,dev]" || pyfail "pip install -e ."; fi
+          python3 -m pip show pytest > /dev/null 2>&1 || python3 -m pip install "pytest==9.0.3" || pyfail "pip install pytest"
+        fi
+        "$LYAM_NODE" "$RUNNER_TEMP/corerig.mjs" tests --head "$PR_HEAD_SHA" --out "$RUNNER_TEMP/lyam-tests.json"
+    - if: inputs.mode == 'tests'
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      with:
+        name: lyam-tests
+        path: ${{ runner.temp }}/lyam-tests.json
+        retention-days: 7
+    - name: Find the open pull request of the tests run (branch, both repositories and commit must all match)
+      id: pr
+      if: inputs.mode == 'verdict'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+        HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
+        HEAD_REPO_ID: ${{ github.event.workflow_run.head_repository.id }}
+        BASE_REPO_ID: ${{ github.event.repository.id }}
+        DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      run: |
+        skip() { echo "::warning::lyam: $1, so no verdict is posted."; exit 0; }
+        case "$HEAD_REPO_ID" in ''|*[!0-9]*) skip "the tests run has no head repository (deleted fork?)";; esac
+        case "$BASE_REPO_ID" in ''|*[!0-9]*) skip "this repository's id is unknown";; esac
+        case "$HEAD_SHA" in *[!0-9a-f]*|'') skip "the tests run has no head commit";; esac
+        [ ${#HEAD_SHA} = 40 ] || skip "the tests run has no head commit"
+        head="$(python3 -I -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$HEAD_OWNER:$HEAD_BRANCH")"
+        gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&head=$head&per_page=100" > "$RUNNER_TEMP/lyam-open.json" || skip "could not list the open pull requests"
+        jq -c --argjson base "$BASE_REPO_ID" --argjson repo "$HEAD_REPO_ID" --arg ref "$HEAD_BRANCH" --arg sha "$HEAD_SHA" \
+          '[.[] | select(.base.repo.id == $base and .head.repo.id == $repo and .head.ref == $ref and .head.sha == $sha)] | if length == 1 then .[0] else empty end' \
+          "$RUNNER_TEMP/lyam-open.json" > "$RUNNER_TEMP/lyam-pr.json"
+        [ -s "$RUNNER_TEMP/lyam-pr.json" ] || skip "no open pull request matches this tests run (its branch, repositories and commit), or a newer commit was pushed"
+        [ "$(jq -r .base.ref "$RUNNER_TEMP/lyam-pr.json")" = "$DEFAULT_BRANCH" ] || skip "the pull request does not merge into the default branch $DEFAULT_BRANCH"
+        number="$(jq -r .number "$RUNNER_TEMP/lyam-pr.json")"
+        case "$number" in ''|*[!0-9]*) skip "the pull request has no number";; esac
+        jq -r '.body // ""' "$RUNNER_TEMP/lyam-pr.json" > "$RUNNER_TEMP/lyam-deletes.txt"
+        jq '{pull_request: .}' "$RUNNER_TEMP/lyam-pr.json" > "$RUNNER_TEMP/lyam-event.json"
+        printf 'number=%s\nbase=%s\n' "$number" "$DEFAULT_BRANCH" >> "$GITHUB_OUTPUT"
+    - name: Say at once that the new commit has no verdict yet
+      if: inputs.mode == 'verdict' && steps.pr.outputs.number != ''
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        PR_NUMBER: ${{ steps.pr.outputs.number }}
+        PR_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+      run: |
+        node "$GITHUB_ACTION_PATH/corerig.mjs" void --head "$PR_HEAD_SHA" --comment "$RUNNER_TEMP/lyam-comment.md"
+        gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments?per_page=100" --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- CoreRig verdict -->"))) | {issue_url, body} | tojson' > "$RUNNER_TEMP/lyam-mine.jsonl"
+        node "$GITHUB_ACTION_PATH/corerig.mjs" tally --comment "$RUNNER_TEMP/lyam-comment.md" --head "$PR_HEAD_SHA" --pr "$PR_NUMBER" --now "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --comments "$RUNNER_TEMP/lyam-mine.jsonl"
+        bash "$GITHUB_ACTION_PATH/post-comment.sh" "$RUNNER_TEMP/lyam-comment.md"
+    - name: Fetch the pull request head as git data only (nothing from it runs here)
+      if: inputs.mode == 'verdict' && steps.pr.outputs.number != ''
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        PR_NUMBER: ${{ steps.pr.outputs.number }}
+        PR_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+      run: |
+        auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
+        echo "::add-mask::$auth"
+        GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraheader GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" \
+          git fetch -q --no-tags origin "+refs/pull/${PR_NUMBER}/head:refs/remotes/lyam/pr-head"
+        git cat-file -e "${PR_HEAD_SHA}^{commit}" || { echo "::error::lyam: cannot read the pull request head $PR_HEAD_SHA."; exit 1; }
+    - name: Read the one-line test record of the triggering tests run as data (its artifact only, read in memory)
+      id: record
+      if: inputs.mode == 'verdict' && steps.pr.outputs.number != ''
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        RUN_ID: ${{ github.event.workflow_run.id }}
+        PR_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        BASE_REF: ${{ steps.pr.outputs.base }}
+      run: |
+        record=""
+        reason="no test record from lyam-tests.yml for this commit"
+        use=true
+        blob() { git rev-parse -q --verify "$1:$2" || true; }
+        for f in .github/workflows/lyam-tests.yml .github/workflows/lyam.yml; do
+          if [ "$use" = true ] && [ "$(blob "origin/$BASE_REF" "$f")" != "$(blob "$PR_HEAD_SHA" "$f")" ]; then reason="this pull request changes or removes $f, so its test record is not used"; use=false; fi
+        done
+        cmd() { git show "$1:package.json" 2>/dev/null | python3 -I -c 'import json, sys; d = json.loads(sys.stdin.read() or "{}"); s = d.get("scripts") if isinstance(d, dict) else None; s = s if isinstance(s, dict) else {}; print(json.dumps([s.get(k) for k in ("preinstall", "install", "postinstall", "preprepare", "prepare", "postprepare", "pretest", "test", "posttest")]))' 2>/dev/null || true; }
+        if [ "$use" = true ] && [ "$(cmd "origin/$BASE_REF")" != "$(cmd "$PR_HEAD_SHA")" ]; then reason="this pull request changes the test command (package.json scripts pretest, test or posttest, or the install scripts), so its test record is not used"; use=false; fi
+        if [ "$use" = true ] && [ "$(blob "origin/$BASE_REF" .npmrc)" != "$(blob "$PR_HEAD_SHA" .npmrc)" ]; then reason="this pull request changes .npmrc, which can change how the tests run, so its test record is not used"; use=false; fi
+        if [ "$use" = true ] && [ "$(blob "origin/$BASE_REF" bunfig.toml)" != "$(blob "$PR_HEAD_SHA" bunfig.toml)" ]; then reason="this pull request changes bunfig.toml, which can change how the tests run, so its test record is not used"; use=false; fi
+        for f in .yarnrc.yml .yarnrc .pnpmfile.cjs .nvmrc .node-version pytest.ini tox.ini conftest.py; do if [ "$use" = true ] && [ "$(blob "origin/$BASE_REF" "$f")" != "$(blob "$PR_HEAD_SHA" "$f")" ]; then reason="this pull request changes $f, which can change how the tests run, so its test record is not used"; use=false; fi; done
+        if [ "$use" = true ]; then
+          for try in 1 2 3; do
+            art="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/artifacts" --jq '.artifacts[] | select(.name == "lyam-tests" and .expired == false and .size_in_bytes < 65536) | .id' 2>/dev/null || true)"
+            art="${art%%[!0-9]*}"
+            if [ -n "$art" ]; then
+              record="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$art/zip" 2>/dev/null | python3 -I -c 'import io, sys, zipfile; b = sys.stdin.buffer.read(65537); z = zipfile.ZipFile(io.BytesIO(b)) if len(b) <= 65536 else None; i = z.getinfo("lyam-tests.json") if z else None; sys.stdout.buffer.write(z.read(i) if i is not None and i.file_size < 65536 else b"")' 2>/dev/null | head -n 1 | tr -d '\r' || true)"
+              break
+            fi
+            sleep 10
+          done
+        fi
+        if [ -z "$record" ]; then record="$(printf '{"kind":"corerig.tests","version":1,"head":"%s","command":null,"result":"UNVERIFIED","exit":null,"passedTests":null,"failedTests":null,"reason":"%s"}' "$PR_HEAD_SHA" "$reason")"; fi
+        printf 'result=%s\n' "$record" >> "$GITHUB_OUTPUT"
+    - name: Scan, get the verdict vouched for by GitHub Actions, and post or update the comment
+      if: inputs.mode == 'verdict' && steps.pr.outputs.number != ''
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        PR_NUMBER: ${{ steps.pr.outputs.number }}
+        PR_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        BASE_REF: ${{ steps.pr.outputs.base }}
+        TESTS_RESULT: ${{ steps.record.outputs.result }}
+        TALLY: ${{ inputs.tally }}
+      run: |
+        base="$(git merge-base "origin/$BASE_REF" "$PR_HEAD_SHA")" || { echo "::error::lyam: cannot find the merge base of origin/$BASE_REF and $PR_HEAD_SHA."; exit 1; }
+        stop="$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')"
+        echo "::stop-commands::$stop"
+        printf '%s\n' "$TESTS_RESULT" > "$RUNNER_TEMP/lyam-tests.json"
+        node "$GITHUB_ACTION_PATH/corerig.mjs" scan --github-oidc --receipt "$RUNNER_TEMP/lyam-receipt.txt" --comment "$RUNNER_TEMP/lyam-comment.md" --base "$base" --head "$PR_HEAD_SHA" --deletes "$RUNNER_TEMP/lyam-deletes.txt" --tests "$RUNNER_TEMP/lyam-tests.json"
+        echo "::$stop::"
+        # The tally (METRICS 6i): this pull request's own history must be read; the repo-wide read may fail, and then
+        # the verdict is posted without the tally line.
+        mine="$RUNNER_TEMP/lyam-mine.jsonl"; all="$RUNNER_TEMP/lyam-all.jsonl"; pulls="$RUNNER_TEMP/lyam-pulls.jsonl"
+        pick='.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- CoreRig verdict -->"))) | {issue_url, body} | tojson'
+        gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments?per_page=100" --jq "$pick" > "$mine"
+        # On workflow_run the event file is the tests run, not the pull request: point the tally at the pull request as read
+        # from the API (step pr), so it still knows the pull request's state.
+        GITHUB_EVENT_PATH="$RUNNER_TEMP/lyam-event.json"
+        flags=(--comment "$RUNNER_TEMP/lyam-comment.md" --head "$PR_HEAD_SHA" --pr "$PR_NUMBER" --now "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --event "$GITHUB_EVENT_PATH")
+        if [ "$TALLY" = off ] || [ "$TALLY" = false ]; then flags+=(--off); fi
+        since="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/lyam.yml" --jq .created_at 2>/dev/null || true)"
+        case "$since" in [0-9][0-9][0-9][0-9]-*) since="&since=$since";; *) since="";; esac
+        if gh api --paginate "repos/$GITHUB_REPOSITORY/issues/comments?per_page=100$since" --jq "$pick" > "$all" 2>/dev/null \
+          && gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=closed&per_page=100" --jq '.[] | {number, merged_at, merge_commit_sha, body} | tojson' > "$pulls" 2>/dev/null; then
+          cat "$mine" >> "$all"
+          node "$GITHUB_ACTION_PATH/corerig.mjs" tally "${flags[@]}" --comments "$all" --pulls "$pulls" --summary "$GITHUB_STEP_SUMMARY" --details-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+        else
+          echo "::warning::lyam: could not read the repo's past verdicts, so this comment has no tally line."
+          node "$GITHUB_ACTION_PATH/corerig.mjs" tally "${flags[@]}" --comments "$mine"
+        fi
+        bash "$GITHUB_ACTION_PATH/post-comment.sh" "$RUNNER_TEMP/lyam-comment.md"
