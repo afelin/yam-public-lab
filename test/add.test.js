@@ -2,3 +2,5 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { add } from "../src/add.js";
 test("add", () => assert.equal(add(2, 3), 5));
+import { sub } from "../src/add.js";
+test("sub", () => assert.equal(sub(5, 3), 2));
