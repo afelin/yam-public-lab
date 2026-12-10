@@ -1,7 +1,7 @@
 // src/cli/main.ts
-import { appendFileSync as appendFileSync2, existsSync as existsSync7, readFileSync as readFileSync12, readSync, realpathSync, writeFileSync as writeFileSync9, mkdirSync as mkdirSync4, readdirSync as readdirSync3, rmdirSync, rmSync as rmSync3, statSync as statSync5 } from "node:fs";
+import { appendFileSync as appendFileSync3, existsSync as existsSync8, readFileSync as readFileSync14, readSync, realpathSync, writeFileSync as writeFileSync11, mkdirSync as mkdirSync5, readdirSync as readdirSync3, rmdirSync, rmSync as rmSync5, statSync as statSync6 } from "node:fs";
 import { homedir } from "node:os";
-import { delimiter, dirname as dirname2, join as join10, resolve as resolve10 } from "node:path";
+import { delimiter as delimiter2, dirname as dirname3, join as join11, resolve as resolve13 } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // node_modules/@noble/hashes/_u64.js
@@ -155,13 +155,13 @@ function hexToBytes(hex3) {
   return array;
 }
 function concatBytes(...arrays) {
-  let sum = 0;
+  let sum2 = 0;
   for (let i = 0; i < arrays.length; i++) {
     const a = arrays[i];
     abytes(a);
-    sum += a.length;
+    sum2 += a.length;
   }
-  const res = new Uint8Array(sum);
+  const res = new Uint8Array(sum2);
   for (let i = 0, pad = 0; i < arrays.length; i++) {
     const a = arrays[i];
     res.set(a, pad);
@@ -1186,13 +1186,13 @@ function int64FromString(dec) {
   if (minus) {
     dec = dec.slice(1);
   }
-  const base = 1e6;
+  const base2 = 1e6;
   let lowBits = 0;
   let highBits = 0;
   function add1e6digit(begin, end) {
     const digit1e6 = Number(dec.slice(begin, end));
-    highBits *= base;
-    lowBits = lowBits * base + digit1e6;
+    highBits *= base2;
+    lowBits = lowBits * base2 + digit1e6;
     if (lowBits >= TWO_PWR_32_DBL) {
       highBits = highBits + (lowBits / TWO_PWR_32_DBL | 0);
       lowBits = lowBits % TWO_PWR_32_DBL;
@@ -1224,14 +1224,14 @@ function uInt64ToString(lo, hi) {
   let digitA = low + mid * 6777216 + high * 6710656;
   let digitB = mid + high * 8147497;
   let digitC = high * 2;
-  const base = 1e7;
-  if (digitA >= base) {
-    digitB += Math.floor(digitA / base);
-    digitA %= base;
+  const base2 = 1e7;
+  if (digitA >= base2) {
+    digitB += Math.floor(digitA / base2);
+    digitA %= base2;
   }
-  if (digitB >= base) {
-    digitC += Math.floor(digitB / base);
-    digitB %= base;
+  if (digitB >= base2) {
+    digitC += Math.floor(digitB / base2);
+    digitB %= base2;
   }
   return digitC.toString() + decimalFrom1e7WithLeadingZeros(digitB) + decimalFrom1e7WithLeadingZeros(digitA);
 }
@@ -3535,7 +3535,7 @@ function createFileRegistry(...args) {
         if (seen.has(protoFileName)) {
           continue;
         }
-        const dep = resolve11(protoFileName);
+        const dep = resolve14(protoFileName);
         if (!dep) {
           throw new Error(`Unable to resolve ${protoFileName}, imported by ${file.name}`);
         }
@@ -3549,7 +3549,7 @@ function createFileRegistry(...args) {
       return deps.concat(...deps.map(recurseDeps));
     };
     const input = args[0];
-    const resolve11 = args[1];
+    const resolve14 = args[1];
     const seen = /* @__PURE__ */ new Set();
     for (const file of [input, ...recurseDeps(input)].reverse()) {
       addFile(file, registry);
@@ -8451,9 +8451,9 @@ var buildForProperty = (name) => {
   const cached = _sweepCache.get(cacheKey);
   if (cached)
     return cached;
-  const base = sweepPlatform(pattern);
+  const base2 = sweepPlatform(pattern);
   const delta = kind === "category" ? _DELTA_CATEGORIES.get(name) : _DELTA_SCRIPTS.get(name);
-  const merged = delta ? mergeRanges(base, delta) : base;
+  const merged = delta ? mergeRanges(base2, delta) : base2;
   const table = new UnicodeRangeTable(merged);
   _sweepCache.set(cacheKey, table);
   return table;
@@ -8462,22 +8462,22 @@ var buildFoldOverlay = (name) => {
   const cached = _foldCache.get(name);
   if (cached !== void 0)
     return cached;
-  const base = buildForProperty(name);
-  if (!base) {
+  const base2 = buildForProperty(name);
+  if (!base2) {
     _foldCache.set(name, null);
     return null;
   }
   const inBase = (r) => {
-    let lo = 0, hi = base.length;
+    let lo = 0, hi = base2.length;
     while (lo < hi) {
       const m = lo + hi >> 1;
-      const rlo = base.getLo(m), rhi = base.getHi(m);
+      const rlo = base2.getLo(m), rhi = base2.getHi(m);
       if (r < rlo)
         hi = m;
       else if (r > rhi)
         lo = m + 1;
       else
-        return (r - rlo) % base.getStride(m) === 0;
+        return (r - rlo) % base2.getStride(m) === 0;
     }
     return false;
   };
@@ -8502,8 +8502,8 @@ var buildFoldOverlay = (name) => {
     return r;
   };
   const extras = /* @__PURE__ */ new Set();
-  for (let i = 0; i < base.length; i++) {
-    const lo = base.getLo(i), hi = base.getHi(i), stride = base.getStride(i);
+  for (let i = 0; i < base2.length; i++) {
+    const lo = base2.getLo(i), hi = base2.getHi(i), stride = base2.getStride(i);
     for (let cp = lo; cp <= hi; cp += stride) {
       let r = simpleFold2(cp);
       while (r !== cp) {
@@ -21044,14 +21044,14 @@ var ScalarMultiplier = class {
     const windows = Math.ceil(bits / W) + 1;
     const half = 2 ** (W - 1);
     const comp = [];
-    let base = point;
+    let base2 = point;
     for (let w = 0; w < windows; w++) {
-      let acc = base;
+      let acc = base2;
       for (let i = 0; i < half; i++) {
         comp.push(acc);
-        acc = acc.add(base);
+        acc = acc.add(base2);
       }
-      base = comp[comp.length - 1].double();
+      base2 = comp[comp.length - 1].double();
     }
     return { W, bits, windows, comp };
   }
@@ -22652,7 +22652,7 @@ function recoverRun(dir, agent) {
   const bytes = readFileSync(path);
   const events = [];
   let terminal = null, damage = null;
-  const decoder2 = new TextDecoder("utf-8", { fatal: true });
+  const decoder3 = new TextDecoder("utf-8", { fatal: true });
   for (let start = 0; start < bytes.length; ) {
     const end = bytes.indexOf(10, start);
     if (end < 0) {
@@ -22660,7 +22660,7 @@ function recoverRun(dir, agent) {
       break;
     }
     try {
-      const event = JSON.parse(decoder2.decode(bytes.subarray(start, end)));
+      const event = JSON.parse(decoder3.decode(bytes.subarray(start, end)));
       const problem = eventProblem(event, events.length, terminal);
       if (problem) throw new Error(problem);
       terminal = eventDigest(event);
@@ -23004,6 +23004,204 @@ function pyScanTests(source) {
   }
   return { names, dynamic: [], each: [], calls };
 }
+var PY_STRICT_FIXTURE = /^@\s*pytest\s*\.\s*fixture\b/;
+var PY_STRICT_SKIP_DEC = /^@\s*(?:pytest\s*\.\s*mark\s*\.\s*(?:skipif|skip|xfail)|unittest\s*\.\s*(?:skipIf|skipUnless|skip|expectedFailure))\b/;
+var PY_STRICT_PARAMETRIZE = /^@\s*pytest\s*\.\s*mark\s*\.\s*parametrize\b/;
+var PY_STRICT_BODY_SKIP = /^(?:return[ \t]+)?(?:pytest\s*\.\s*(?:skip|xfail)|self\s*\.\s*skipTest)\s*\(/;
+var PY_STRICT_MARK_ASSIGN = /^pytestmark(?:\s*:[^=]+)?\s*\+?=(?!=)([\s\S]*)$/;
+var PY_STRICT_MARK_SKIP = /\b(?:skipif|skip|xfail)\b/;
+var PY_STRICT_BARE_STR = /^(?:[rRuUbBfF]{0,2}(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')\s*)+$/;
+var PY_STRICT_CLASS = /^[ \t]*class[ \t]+(\w+)\b/;
+var PY_STRICT_DEF = /^[ \t]*(?:async[ \t]+)?def[ \t]+(\w+)[ \t]*\(/;
+function pyScanBrackets(line2, depth) {
+  for (let k = 0; k < line2.length; k++) {
+    const c = line2[k];
+    if (c === '"' || c === "'") {
+      k++;
+      while (k < line2.length && line2[k] !== c) k += line2[k] === "\\" ? 2 : 1;
+    } else if (c === "(" || c === "[" || c === "{") {
+      depth++;
+    } else if ((c === ")" || c === "]" || c === "}") && depth > 0) {
+      depth--;
+    }
+  }
+  return depth;
+}
+function pyLogicalEnd(lines, start, limit) {
+  let depth = 0;
+  let j = start;
+  while (j < limit) {
+    const line2 = lines[j];
+    depth = pyScanBrackets(line2, depth);
+    if (depth === 0 && !/\\[ \t]*$/.test(line2)) return j;
+    j++;
+  }
+  return limit - 1;
+}
+function pyStripInlineStrings(s) {
+  let out = "";
+  for (let k = 0; k < s.length; k++) {
+    const c = s[k];
+    if (c === '"' || c === "'") {
+      out += c;
+      k++;
+      while (k < s.length && s[k] !== c) k += s[k] === "\\" ? 2 : 1;
+      if (k < s.length) out += c;
+    } else {
+      out += c;
+    }
+  }
+  return out;
+}
+function pyInlineBody(header) {
+  let depth = 0;
+  let seenParams = false;
+  for (let k = 0; k < header.length; k++) {
+    const c = header[k];
+    if (c === '"' || c === "'") {
+      k++;
+      while (k < header.length && header[k] !== c) k += header[k] === "\\" ? 2 : 1;
+    } else if (c === "(" || c === "[" || c === "{") {
+      depth++;
+    } else if ((c === ")" || c === "]" || c === "}") && depth > 0) {
+      depth--;
+      if (c === ")" && depth === 0) seenParams = true;
+    } else if (c === ":" && depth === 0 && seenParams) {
+      return header.slice(k + 1).trim();
+    }
+  }
+  return "";
+}
+function pySplitSemicolons(stmt) {
+  const parts = [];
+  let from = 0;
+  let depth = 0;
+  for (let k = 0; k < stmt.length; k++) {
+    const c = stmt[k];
+    if (c === '"' || c === "'") {
+      k++;
+      while (k < stmt.length && stmt[k] !== c) k += stmt[k] === "\\" ? 2 : 1;
+    } else if (c === "(" || c === "[" || c === "{") {
+      depth++;
+    } else if ((c === ")" || c === "]" || c === "}") && depth > 0) {
+      depth--;
+    } else if (c === ";" && depth === 0) {
+      const piece = stmt.slice(from, k).trim();
+      if (piece) parts.push(piece);
+      from = k + 1;
+    }
+  }
+  const tail = stmt.slice(from).trim();
+  if (tail) parts.push(tail);
+  return parts;
+}
+function pyFirstBodyStmtSkips(lines, header, bodyStart, bodyEnd) {
+  const inline = pyInlineBody(header);
+  if (inline !== "") {
+    for (const piece of pySplitSemicolons(inline)) {
+      if (PY_STRICT_BARE_STR.test(piece)) continue;
+      return PY_STRICT_BODY_SKIP.test(piece);
+    }
+    return false;
+  }
+  let k = bodyStart;
+  while (k < bodyEnd) {
+    if (lines[k].trim() === "") {
+      k++;
+      continue;
+    }
+    const end = pyLogicalEnd(lines, k, bodyEnd);
+    const stmt = lines.slice(k, end + 1).join("\n").trim();
+    for (const piece of pySplitSemicolons(stmt)) {
+      if (PY_STRICT_BARE_STR.test(piece)) continue;
+      return PY_STRICT_BODY_SKIP.test(piece);
+    }
+    k = end + 1;
+  }
+  return false;
+}
+function pyScanStrictSuite(lines, start, end, className) {
+  let suiteIndent = 0;
+  if (className !== null) {
+    let first = start;
+    while (first < end && lines[first].trim() === "") first++;
+    if (first >= end) return { names: [], dynamic: 0 };
+    suiteIndent = indentOf(lines[first]);
+  }
+  const names = [];
+  let dynamic = 0;
+  let decorators = [];
+  let i = start;
+  while (i < end) {
+    const line2 = lines[i];
+    if (line2.trim() === "") {
+      i++;
+      continue;
+    }
+    const ind = indentOf(line2);
+    if (ind !== suiteIndent) {
+      i++;
+      continue;
+    }
+    const stmtEnd = pyLogicalEnd(lines, i, end);
+    const stmt = lines.slice(i, stmtEnd + 1).join("\n").trim();
+    if (stmt.startsWith("@")) {
+      decorators.push(stmt);
+      i = stmtEnd + 1;
+      continue;
+    }
+    const clsMatch = PY_STRICT_CLASS.exec(line2);
+    if (clsMatch) {
+      const decs = decorators;
+      decorators = [];
+      let bodyEnd = stmtEnd + 1;
+      while (bodyEnd < end && (lines[bodyEnd].trim() === "" || indentOf(lines[bodyEnd]) > ind)) bodyEnd++;
+      const clsName = clsMatch[1];
+      const skipped = decs.some((d) => PY_STRICT_SKIP_DEC.test(d));
+      if (className === null && clsName.startsWith("Test") && !skipped) {
+        const inner = pyScanStrictSuite(lines, stmtEnd + 1, bodyEnd, clsName);
+        names.push(...inner.names);
+        dynamic += inner.dynamic;
+      }
+      i = bodyEnd;
+      continue;
+    }
+    const defMatch = PY_STRICT_DEF.exec(line2);
+    if (defMatch) {
+      const decs = decorators;
+      decorators = [];
+      let bodyEnd = stmtEnd + 1;
+      while (bodyEnd < end && (lines[bodyEnd].trim() === "" || indentOf(lines[bodyEnd]) > ind)) bodyEnd++;
+      const fnName = defMatch[1];
+      if (fnName.startsWith("test")) {
+        const isFixture = decs.some((d) => PY_STRICT_FIXTURE.test(d));
+        const isSkipped = isFixture || decs.some((d) => PY_STRICT_SKIP_DEC.test(d)) || pyFirstBodyStmtSkips(lines, stmt, stmtEnd + 1, bodyEnd);
+        if (!isSkipped) {
+          if (decs.some((d) => PY_STRICT_PARAMETRIZE.test(d))) {
+            dynamic += 1;
+          } else {
+            names.push(className === null ? [fnName] : [className, fnName]);
+          }
+        }
+      }
+      i = bodyEnd;
+      continue;
+    }
+    decorators = [];
+    for (const piece of pySplitSemicolons(stmt)) {
+      const markMatch = PY_STRICT_MARK_ASSIGN.exec(piece);
+      if (markMatch && PY_STRICT_MARK_SKIP.test(pyStripInlineStrings(markMatch[1]))) {
+        return { names: [], dynamic: 0 };
+      }
+    }
+    i = stmtEnd + 1;
+  }
+  return { names, dynamic };
+}
+function pyTestNamesStrict(source) {
+  const lines = pyStrip(source).replace(/\r/g, "").split("\n");
+  return pyScanStrictSuite(lines, 0, lines.length, null);
+}
 var CALL = /\b(describe|suite|it|test)\b((?:\s*\.\s*\w+)*)\s*(?=[(`])/g;
 var UNTRACKED = /^(?:skip|only|todo|fails|failing|skipIf|runIf)$/;
 function literalEnd(t, i) {
@@ -23072,6 +23270,356 @@ function rowsOf(arg, template) {
   const rows = splitTop(a.slice(1, -1));
   return rows.some((r) => r.startsWith("...")) ? null : rows.length;
 }
+function testNames(source, path = "") {
+  const { names, dynamic, each } = scanTests(source, path);
+  return { names, dynamic, each };
+}
+var REGEX_KW = /* @__PURE__ */ new Set([
+  "return",
+  "case",
+  "throw",
+  "in",
+  "instanceof",
+  "typeof",
+  "void",
+  "delete",
+  "new",
+  "yield",
+  "await",
+  "of",
+  "else",
+  "do"
+]);
+var REGEX_PREV = "(,=:[!&|?{};+-*%<>~^";
+var CALL_STRICT = /\b(describe|suite|it|test|xdescribe|xsuite|xit|xtest)\b((?:\s*\.\s*\w+)*)\s*(?=[(`])/g;
+var FOCUS_STRICT = /(?:^|[^.\w$])(?:fit|fdescribe)(?:\s*\.\s*\w+)*\s*[(`]|\.\s*only\b/;
+var SKIP_MOD_STRICT = /^(?:skip|todo|skipIf|runIf|fails|failing)$/;
+function regexEndStrict(t, start) {
+  let j = start + 1;
+  let inClass = false;
+  let closed = false;
+  while (j < t.length) {
+    const x = t[j];
+    if (x === "\\") {
+      j = j + 1 < t.length && t[j + 1] !== "\n" ? j + 2 : j + 1;
+      continue;
+    }
+    if (x === "\n") break;
+    if (x === "[") inClass = true;
+    else if (x === "]") inClass = false;
+    else if (x === "/" && !inClass) {
+      j++;
+      closed = true;
+      break;
+    }
+    j++;
+  }
+  if (closed) {
+    while (j < t.length && /[a-zA-Z]/.test(t[j])) j++;
+  }
+  return j;
+}
+function templateEndStrict(t, start) {
+  let j = start + 1;
+  while (j < t.length) {
+    const x = t[j];
+    if (x === "\\") {
+      j = Math.min(j + 2, t.length);
+      continue;
+    }
+    if (x === "`") return j + 1;
+    if (x === "$" && t[j + 1] === "{") {
+      j = exprBraceEndStrict(t, j + 1);
+      continue;
+    }
+    j++;
+  }
+  return t.length;
+}
+function exprBraceEndStrict(t, open) {
+  let depth = 0;
+  let prev = "";
+  let prevWord = "";
+  let i = open;
+  while (i < t.length) {
+    const c = t[i];
+    const d = t[i + 1];
+    if (c === "/" && d === "*") {
+      const end = t.indexOf("*/", i + 2);
+      i = end < 0 ? t.length : end + 2;
+      continue;
+    }
+    if (c === "/" && d === "/") {
+      while (i < t.length && t[i] !== "\n") i++;
+      continue;
+    }
+    if (c === '"' || c === "'") {
+      i = literalEnd(t, i);
+      prev = c;
+      prevWord = "";
+      continue;
+    }
+    if (c === "`") {
+      i = templateEndStrict(t, i);
+      prev = "`";
+      prevWord = "";
+      continue;
+    }
+    const isRegex = c === "/" && (prevWord !== "" ? REGEX_KW.has(prevWord) : prev === "" || REGEX_PREV.includes(prev));
+    if (isRegex) {
+      i = regexEndStrict(t, i);
+      prev = "/";
+      prevWord = "";
+      continue;
+    }
+    if (/[$\w]/.test(c)) {
+      let j = i + 1;
+      while (j < t.length && /[$\w]/.test(t[j])) j++;
+      const word = t.slice(i, j);
+      prevWord = prev === "." ? "" : word;
+      prev = word[word.length - 1];
+      i = j;
+      continue;
+    }
+    if (c === "{") depth++;
+    else if (c === "}" && --depth === 0) return i + 1;
+    if (!/\s/.test(c)) {
+      prev = c;
+      prevWord = "";
+    }
+    i++;
+  }
+  return t.length;
+}
+function maskStrict(t) {
+  let masked = "";
+  let noComments = "";
+  let prev = "";
+  let prevWord = "";
+  let i = 0;
+  while (i < t.length) {
+    const c = t[i];
+    const d = t[i + 1];
+    if (c === "/" && d === "*") {
+      const end = t.indexOf("*/", i + 2);
+      const stop2 = end < 0 ? t.length : end + 2;
+      const blanks = t.slice(i, stop2).replace(/[^\n]/g, " ");
+      masked += blanks;
+      noComments += blanks;
+      i = stop2;
+      continue;
+    }
+    if (c === "/" && d === "/") {
+      let j = i + 2;
+      while (j < t.length && t[j] !== "\n") j++;
+      const blanks = " ".repeat(j - i);
+      masked += blanks;
+      noComments += blanks;
+      i = j;
+      continue;
+    }
+    if (c === '"' || c === "'") {
+      let j = i + 1;
+      while (j < t.length) {
+        const x = t[j];
+        if (x === "\\") {
+          j = Math.min(j + 2, t.length);
+          continue;
+        }
+        if (x === "\n") break;
+        if (x === c) {
+          j++;
+          break;
+        }
+        j++;
+      }
+      noComments += t.slice(i, j);
+      if (j > i + 1 && t[j - 1] === c) masked += c + t.slice(i + 1, j - 1).replace(/[^\n]/g, " ") + c;
+      else masked += c + t.slice(i + 1, j).replace(/[^\n]/g, " ");
+      prev = c;
+      prevWord = "";
+      i = j;
+      continue;
+    }
+    if (c === "`") {
+      const stop2 = templateEndStrict(t, i);
+      noComments += t.slice(i, stop2);
+      if (stop2 > i + 1 && t[stop2 - 1] === "`") {
+        masked += "`" + t.slice(i + 1, stop2 - 1).replace(/[^\n]/g, " ") + "`";
+      } else {
+        masked += "`" + t.slice(i + 1, stop2).replace(/[^\n]/g, " ");
+      }
+      prev = "`";
+      prevWord = "";
+      i = stop2;
+      continue;
+    }
+    const isRegex = c === "/" && (prevWord !== "" ? REGEX_KW.has(prevWord) : prev === "" || REGEX_PREV.includes(prev));
+    if (isRegex) {
+      const stop2 = regexEndStrict(t, i);
+      noComments += t.slice(i, stop2);
+      masked += " ".repeat(stop2 - i);
+      prev = "/";
+      prevWord = "";
+      i = stop2;
+      continue;
+    }
+    if (/[$\w]/.test(c)) {
+      let j = i + 1;
+      while (j < t.length && /[$\w]/.test(t[j])) j++;
+      const word = t.slice(i, j);
+      masked += word;
+      noComments += word;
+      prevWord = prev === "." ? "" : word;
+      prev = word[word.length - 1];
+      i = j;
+      continue;
+    }
+    masked += c;
+    noComments += c;
+    if (!/\s/.test(c)) {
+      prev = c;
+      prevWord = "";
+    }
+    i++;
+  }
+  return { masked, noComments };
+}
+function argSpans(masked, open, close) {
+  const spans = [];
+  let from = open + 1;
+  let depth = 0;
+  for (let j = open + 1; j < close - 1; j++) {
+    const c = masked[j];
+    if (c === '"' || c === "'" || c === "`") j = literalEnd(masked, j) - 1;
+    else if ("([{".includes(c)) depth++;
+    else if (")]}".includes(c)) depth--;
+    else if (c === "," && depth === 0) {
+      spans.push([from, j]);
+      from = j + 1;
+    }
+  }
+  if (from < close - 1) spans.push([from, close - 1]);
+  return spans;
+}
+function hasSkipOption(masked, noComments, start, end) {
+  let s = start;
+  let e = end;
+  while (s < e && /\s/.test(masked[s])) s++;
+  while (e > s && /\s/.test(masked[e - 1])) e--;
+  if (s >= e || masked[s] !== "{" || closeAt(masked, s, "{", "}") !== e) return false;
+  for (const [rawStart, rawEnd] of argSpans(masked, s, e)) {
+    let ps = rawStart;
+    let pe = rawEnd;
+    while (ps < pe && /\s/.test(masked[ps])) ps++;
+    while (pe > ps && /\s/.test(masked[pe - 1])) pe--;
+    if (ps >= pe || masked.startsWith("...", ps)) continue;
+    let colon = -1;
+    let depth = 0;
+    for (let k = ps; k < pe; k++) {
+      const c = masked[k];
+      if (c === '"' || c === "'" || c === "`") k = literalEnd(masked, k) - 1;
+      else if ("([{".includes(c)) depth++;
+      else if (")]}".includes(c)) depth--;
+      else if (c === ":" && depth === 0) {
+        colon = k;
+        break;
+      }
+    }
+    if (colon < 0) {
+      const key2 = noComments.slice(ps, pe).trim();
+      if (key2 === "skip" || key2 === "todo") return true;
+      continue;
+    }
+    const rawKey = noComments.slice(ps, colon).trim();
+    const key = rawKey.startsWith('"') && rawKey.endsWith('"') || rawKey.startsWith("'") && rawKey.endsWith("'") ? rawKey.slice(1, -1) : rawKey;
+    if (key === "skip" || key === "todo") {
+      const val = noComments.slice(colon + 1, pe).trim();
+      if (val !== "false") return true;
+    }
+  }
+  return false;
+}
+function testNamesStrict(source) {
+  const { masked, noComments } = maskStrict(source);
+  if (FOCUS_STRICT.test(masked)) return { names: [], dynamic: 0, focused: true };
+  const names = [];
+  let dynamic = 0;
+  const stack = [];
+  for (const m of masked.matchAll(CALL_STRICT)) {
+    const at2 = m.index;
+    if (at2 > 0 && /[$\w]/.test(masked[at2 - 1])) continue;
+    while (stack.length && stack[stack.length - 1].close <= at2) stack.pop();
+    let prevIdx = at2 - 1;
+    while (prevIdx >= 0 && /\s/.test(masked[prevIdx])) prevIdx--;
+    let isSubtest = false;
+    if (prevIdx >= 0 && masked[prevIdx] === ".") {
+      if (m[1] !== "test") continue;
+      let idEnd = prevIdx;
+      while (idEnd > 0 && /\s/.test(masked[idEnd - 1])) idEnd--;
+      let idStart = idEnd;
+      while (idStart > 0 && /[$\w]/.test(masked[idStart - 1])) idStart--;
+      const recv = masked.slice(idStart, idEnd);
+      let beforeRecv = idStart - 1;
+      while (beforeRecv >= 0 && /\s/.test(masked[beforeRecv])) beforeRecv--;
+      if (recv !== "t" || beforeRecv >= 0 && masked[beforeRecv] === ".") continue;
+      isSubtest = true;
+    } else if (prevIdx >= 0 && /[$\w]/.test(masked[prevIdx])) {
+      let wStart = prevIdx + 1;
+      while (wStart > 0 && /[$\w]/.test(masked[wStart - 1])) wStart--;
+      const prevTok = masked.slice(wStart, prevIdx + 1);
+      if (prevTok === "function" || prevTok === "class") continue;
+    }
+    const kw = m[1];
+    const mods = [...m[2].matchAll(/\w+/g)].map((x) => x[0]);
+    const isDescribe = kw === "describe" || kw === "suite" || kw === "xdescribe" || kw === "xsuite";
+    const isX = kw.startsWith("x");
+    let isEach = mods.includes("each");
+    const isModSkipped = isX || mods.some((x) => SKIP_MOD_STRICT.test(x));
+    let i = at2 + m[0].length;
+    if (mods.includes("skipIf") || mods.includes("runIf")) {
+      if (masked[i] !== "(") continue;
+      i = closeAt(masked, i, "(", ")");
+      while (/\s/.test(masked[i] ?? "")) i++;
+      const chainedEach = /^\.\s*each\b\s*(?=[(`])/.exec(masked.slice(i));
+      if (chainedEach) {
+        isEach = true;
+        i += chainedEach[0].length;
+      }
+    }
+    if (isEach) {
+      if (masked[i] === "`") i = literalEnd(masked, i);
+      else if (masked[i] === "(") i = closeAt(masked, i, "(", ")");
+      else continue;
+      while (/\s/.test(masked[i] ?? "")) i++;
+    }
+    if (masked[i] !== "(") continue;
+    const close = closeAt(masked, i, "(", ")");
+    const spans = argSpans(masked, i, close);
+    const optSkipped = spans.length >= 2 && hasSkipOption(masked, noComments, spans[1][0], spans[1][1]);
+    const skipped = isModSkipped || optSkipped || stack.some((s) => s.skipped);
+    if (skipped) {
+      stack.push({ close, seg: "", skipped: true, dynamic: false });
+      continue;
+    }
+    if (isSubtest) {
+      dynamic += 1;
+      continue;
+    }
+    const firstArg = spans.length >= 1 ? noComments.slice(spans[0][0], spans[0][1]) : "";
+    const { name, dynamic: dyn } = nameOf(firstArg, isEach);
+    const inDynamic = stack.some((s) => s.dynamic);
+    if (isDescribe) {
+      if (dyn) dynamic += 1;
+      stack.push({ close, seg: name, skipped: false, dynamic: dyn || inDynamic });
+    } else if (dyn || inDynamic) {
+      dynamic += 1;
+    } else {
+      names.push([...stack.map((s) => s.seg), name]);
+    }
+  }
+  return { names, dynamic, focused: false };
+}
 function scanTests(source, path = "") {
   if (isPy(path)) return pyScanTests(source);
   const t = stripComments(source);
@@ -23118,7 +23666,7 @@ function scanTests(source, path = "") {
   }
   return { names, dynamic: dynamic.sort(), each, calls };
 }
-function compareNames(base, head) {
+function compareNames(base2, head) {
   const left = /* @__PURE__ */ new Map();
   for (const h of head) left.set(h.name, [...left.get(h.name) ?? [], h.path]);
   const take = (name, path) => {
@@ -23126,7 +23674,7 @@ function compareNames(base, head) {
     const k = path === void 0 ? 0 : paths2.indexOf(path);
     return k < 0 || !paths2.length ? void 0 : paths2.splice(k, 1)[0];
   };
-  const rest = base.filter((b) => take(b.name, b.path) === void 0);
+  const rest = base2.filter((b) => take(b.name, b.path) === void 0);
   const removed = [];
   const moves = [];
   for (const b of rest) {
@@ -23152,7 +23700,20 @@ async function assertionsStage(entries, git2, snapshotsDeclared) {
   const dropped = [];
   const loosened = [];
   const files = [];
+  const parked = new Map(entries.filter((e) => e.status === "D").map((e) => [e.path, e.oidOld]));
+  const activated = new Set(
+    entries.filter((e) => e.status === "A" && isTestPath(e.path) && parked.get(e.path + ".pending") === e.oidNew).map((e) => e.path)
+  );
   for (const e of entries) {
+    if (e.status === "D" && e.path.endsWith(".pending") && activated.has(e.path.slice(0, -".pending".length))) continue;
+    if (e.status === "A" && activated.has(e.path)) {
+      const names = scanTests(decode(await git2.blob(e.oidNew)), e.path).names;
+      for (const n of names) {
+        baseNames.push({ name: n, path: e.path });
+        headNames.push({ name: n, path: e.path });
+      }
+      continue;
+    }
     if (isSnapshotPath(e.path)) {
       snapshotsChanged = true;
       if (!snapshotsDeclared) tamper.push({ code: "snapshot.changed", path: e.path });
@@ -23387,16 +23948,16 @@ async function exportsStage(entries, git2) {
   const removed = [];
   for (const e of entries) {
     if (!CODE.test(e.path) || isTestPath(e.path) || e.status === "A") continue;
-    const base = decode2(await git2.blob(e.oidOld));
+    const base2 = decode2(await git2.blob(e.oidOld));
     const next = e.status === "D" ? "" : decode2(await git2.blob(e.oidNew));
-    if (hasUnknownExport(next) || hasUnknownExport(base)) regression.push({ code: "exports.unparsed", path: e.path });
-    const before = exportNames(base);
+    if (hasUnknownExport(next) || hasUnknownExport(base2)) regression.push({ code: "exports.unparsed", path: e.path });
+    const before = exportNames(base2);
     const after = exportNames(next);
     for (const name of before) if (!after.has(name)) removed.push(`${e.path}#${name}`);
-    const baseStubs = stubNames(base);
+    const baseStubs = stubNames(base2);
     const newStubs = [...stubNames(next)].filter((n) => before.has(n) && !baseStubs.has(n));
     for (const n of newStubs) regression.push({ code: "exports.stub", path: `${e.path}#${n}` });
-    const notImpl = (next.match(NOT_IMPL)?.length ?? 0) > (base.match(NOT_IMPL)?.length ?? 0);
+    const notImpl = (next.match(NOT_IMPL)?.length ?? 0) > (base2.match(NOT_IMPL)?.length ?? 0);
     if (notImpl && !newStubs.length) regression.push({ code: "exports.stub", path: e.path });
   }
   removed.sort(byteCompare);
@@ -23561,9 +24122,9 @@ var ProveError = class extends Error {
 };
 var NULL_FILE = process.platform === "win32" ? "NUL" : "/dev/null";
 var DEAD_PROXY = "http://127.0.0.1:9";
-function offlineEnv(base = process.env) {
+function offlineEnv(base2 = process.env) {
   return {
-    ...base,
+    ...base2,
     GIT_ALLOW_PROTOCOL: "file",
     GIT_TERMINAL_PROMPT: "0",
     GIT_OPTIONAL_LOCKS: "0",
@@ -23666,9 +24227,9 @@ async function materialize(git2, treeOid, dir, overlay) {
   clearExceptGit(dir);
   const files = new Map((await git2.lsTree(treeOid)).filter((e) => e.type === "blob").map((e) => [e.path, e]));
   if (overlay) {
-    const base = new Map((await git2.lsTree(overlay.baseTree)).filter((e) => e.type === "blob").map((e) => [e.path, e]));
-    for (const path of [...files.keys()]) if (matchesAny(overlay.frozen, path) && !base.has(path)) files.delete(path);
-    for (const [path, entry2] of base) if (matchesAny(overlay.frozen, path)) files.set(path, entry2);
+    const base2 = new Map((await git2.lsTree(overlay.baseTree)).filter((e) => e.type === "blob").map((e) => [e.path, e]));
+    for (const path of [...files.keys()]) if (matchesAny(overlay.frozen, path) && !base2.has(path)) files.delete(path);
+    for (const [path, entry2] of base2) if (matchesAny(overlay.frozen, path)) files.set(path, entry2);
   }
   for (const [path, e] of [...files].sort((a, b) => byteCompare(a[0], b[0])))
     if (e.mode === "100644" || e.mode === "100755") write(dir, path, await git2.blob(e.oid), e.mode);
@@ -23717,17 +24278,17 @@ var big = (s) => /^(?:0|[1-9][0-9]*)$/.test(s) ? BigInt(s) : 0n;
 async function runTestStage(args) {
   const overlay = { baseTree: args.baseTree, frozen: args.frozen };
   try {
-    const base = await once(args.repo, args.git, args.port, args.baseTree, overlay);
+    const base2 = await once(args.repo, args.git, args.port, args.baseTree, overlay);
     const first = await once(args.repo, args.git, args.port, args.treeOid, overlay);
     const second = await once(args.repo, args.git, args.port, args.treeOid, overlay);
     const regression = [];
-    if (base.escaped || first.escaped || second.escaped) regression.push("tests.escaped-write");
+    if (base2.escaped || first.escaped || second.escaped) regression.push("tests.escaped-write");
     const flaky = first.result.digest !== second.result.digest || first.result.passed !== second.result.passed;
     const p = first.result;
-    if (base.result.passed && !(p.passed && second.result.passed) && !flaky) regression.push("tests.failed");
-    if (big(p.testCount) < big(base.result.testCount)) regression.push("tests.count-shrunk");
-    if (big(p.assertionCount) < big(base.result.assertionCount)) regression.push("tests.assertions-shrunk");
-    const base0 = base.result;
+    if (base2.result.passed && !(p.passed && second.result.passed) && !flaky) regression.push("tests.failed");
+    if (big(p.testCount) < big(base2.result.testCount)) regression.push("tests.count-shrunk");
+    if (big(p.assertionCount) < big(base2.result.assertionCount)) regression.push("tests.assertions-shrunk");
+    const base0 = base2.result;
     if (flaky)
       return { state: "indeterminate", regression, reasons: ["tests.flaky"], base: base0, proposal: p, flakes: 1 };
     const reasons = [];
@@ -23923,7 +24484,7 @@ async function prevaluate(rawProposal, task, sup) {
 }
 
 // src/prevalidate/git.ts
-import { execFile } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
 import { mkdtempSync as mkdtempSync3, writeFileSync as writeFileSync2 } from "node:fs";
 import { tmpdir as tmpdir3 } from "node:os";
 import { join as join4 } from "node:path";
@@ -23967,12 +24528,12 @@ function fixedEnv() {
 }
 function run3(repo, args) {
   const { env, prefix } = fixedEnv();
-  return new Promise((resolve11, reject) => {
+  return new Promise((resolve14, reject) => {
     execFile(
       "git",
       [...prefix, ...args],
       { cwd: repo, env, encoding: "buffer", maxBuffer: 256 * 1024 * 1024, windowsHide: true },
-      (error, stdout, stderr) => error ? reject(Object.assign(error, { stderrText: text(stderr) })) : resolve11(stdout)
+      (error, stdout, stderr) => error ? reject(Object.assign(error, { stderrText: text(stderr) })) : resolve14(stdout)
     );
   });
 }
@@ -24044,6 +24605,157 @@ function createGitPort(repo) {
         if (!m) throw new Error("git.bad-ls-tree");
         return { mode: m[1], type: m[2], oid: m[3], path: m[4] };
       });
+    },
+    async lsTreeSized(treeOid) {
+      const out = await run3(repo, ["ls-tree", "-r", "-l", "-z", "--full-tree", "--no-abbrev", needOid(treeOid)]);
+      return text(out).split("\0").filter(Boolean).map((line2) => {
+        const m = /^(\d+) (\w+) ([0-9a-f]+) +(\d+|-)\t([\s\S]*)$/.exec(line2);
+        if (!m) throw new Error("git.bad-ls-tree");
+        return {
+          mode: m[1],
+          type: m[2],
+          oid: m[3],
+          size: m[4] === "-" ? null : Number(m[4]),
+          path: m[5]
+        };
+      });
+    },
+    async blobs(oids) {
+      const out = /* @__PURE__ */ new Map();
+      const unique = [];
+      const seen = /* @__PURE__ */ new Set();
+      for (const oid of oids) {
+        if (ZERO.test(oid)) {
+          out.set(oid, new Uint8Array());
+          continue;
+        }
+        needOid(oid);
+        if (!seen.has(oid)) {
+          seen.add(oid);
+          unique.push(oid);
+        }
+      }
+      if (unique.length === 0) return out;
+      const { env, prefix } = fixedEnv();
+      return new Promise((resolve14, reject) => {
+        const child = spawn("git", [...prefix, "cat-file", "--batch"], {
+          cwd: repo,
+          env,
+          stdio: ["pipe", "pipe", "pipe"],
+          windowsHide: true
+        });
+        const stderrChunks = [];
+        const headerChunks = [];
+        let headerLen = 0;
+        let state = "header";
+        let currentOid = "";
+        let body = new Uint8Array(0);
+        let bodyPos = 0;
+        let count4 = 0;
+        let settled = false;
+        const fail2 = (err) => {
+          if (settled) return;
+          settled = true;
+          child.kill();
+          reject(err);
+        };
+        child.stdin.on("error", () => {
+        });
+        child.stderr.on("data", (chunk) => {
+          stderrChunks.push(chunk);
+        });
+        child.once("error", (err) => {
+          if (settled) return;
+          settled = true;
+          reject(err);
+        });
+        child.stdout.on("data", (chunk) => {
+          if (settled) return;
+          let offset = 0;
+          while (offset < chunk.length) {
+            if (state === "header") {
+              const nl = chunk.indexOf(10, offset);
+              if (nl < 0) {
+                const slice = chunk.subarray(offset);
+                headerChunks.push(slice);
+                headerLen += slice.length;
+                if (headerLen > 256) {
+                  fail2(new Error("git.bad-cat-file"));
+                  return;
+                }
+                offset = chunk.length;
+              } else {
+                const slice = chunk.subarray(offset, nl);
+                const line2 = headerChunks.length === 0 ? text(slice) : text(Buffer.concat([...headerChunks, slice]));
+                headerChunks.length = 0;
+                headerLen = 0;
+                offset = nl + 1;
+                const m = /^([0-9a-f]+) (\w+) (\d+)$/.exec(line2);
+                if (!m || m[2] !== "blob" || count4 >= unique.length || m[1] !== unique[count4]) {
+                  fail2(new Error("git.bad-cat-file"));
+                  return;
+                }
+                const size = Number(m[3]);
+                currentOid = m[1];
+                body = new Uint8Array(size);
+                bodyPos = 0;
+                state = size === 0 ? "lf" : "body";
+              }
+            } else if (state === "body") {
+              const take = Math.min(body.length - bodyPos, chunk.length - offset);
+              body.set(chunk.subarray(offset, offset + take), bodyPos);
+              bodyPos += take;
+              offset += take;
+              if (bodyPos === body.length) state = "lf";
+            } else {
+              if (chunk[offset] !== 10) {
+                fail2(new Error("git.bad-cat-file"));
+                return;
+              }
+              offset += 1;
+              out.set(currentOid, body);
+              count4 += 1;
+              state = "header";
+            }
+          }
+        });
+        child.once("close", (code18, signal) => {
+          if (settled) return;
+          settled = true;
+          if (code18 !== 0 || signal !== null) {
+            reject(
+              Object.assign(new Error("git.cat-file-failed"), {
+                code: code18,
+                signal,
+                stderrText: text(Buffer.concat(stderrChunks))
+              })
+            );
+            return;
+          }
+          if (state !== "header" || headerLen !== 0 || count4 !== unique.length) {
+            reject(new Error("git.bad-cat-file"));
+            return;
+          }
+          resolve14(out);
+        });
+        child.stdin.end(`${unique.join("\n")}
+`);
+      });
+    },
+    async mergeBase(a, b) {
+      const out = text(await run3(repo, ["merge-base", needOid(a), needOid(b)])).trim();
+      if (!OID2.test(out)) throw new Error("git.bad-merge-base");
+      return out;
+    },
+    async isAncestor(a, b) {
+      try {
+        await run3(repo, ["merge-base", "--is-ancestor", needOid(a), needOid(b)]);
+        return true;
+      } catch (e) {
+        const err = e;
+        if (err.code === 1 && err.stderrText === "") return false;
+        throw e;
+      }
     }
   };
 }
@@ -24166,12 +24878,12 @@ function manifestProblem(x) {
     if (!isInt(s.lastSeq) || s.lastSeq < s.firstSeq) return `segments[${i}].lastSeq`;
     if (!HEX642.test(String(s.sha256))) return `segments[${i}].sha256`;
   }
-  const blobs = m.blobs;
-  p = shape(blobs, "blobs", ["rulesSha256", "evaluatorConfigSha256", "skillSha256s"]);
+  const blobs2 = m.blobs;
+  p = shape(blobs2, "blobs", ["rulesSha256", "evaluatorConfigSha256", "skillSha256s"]);
   if (p) return p;
-  if (!HEX642.test(String(blobs.rulesSha256))) return "blobs.rulesSha256";
-  if (!HEX642.test(String(blobs.evaluatorConfigSha256))) return "blobs.evaluatorConfigSha256";
-  const skills = blobs.skillSha256s;
+  if (!HEX642.test(String(blobs2.rulesSha256))) return "blobs.rulesSha256";
+  if (!HEX642.test(String(blobs2.evaluatorConfigSha256))) return "blobs.evaluatorConfigSha256";
+  const skills = blobs2.skillSha256s;
   if (!strings(skills) || !skills.every((s) => HEX642.test(s)) || !strictlySorted(skills)) return "blobs.skillSha256s";
   const cov = m.coverage;
   p = shape(cov, "coverage", ["captured", "missing"]);
@@ -24876,13 +25588,13 @@ function replayRecorded(ctx, arg, expect) {
   }
   const needed = events.findIndex((e) => e.kind === "tool.call");
   const at2 = needed < 0 ? 0 : needed;
-  const blobs = [
+  const blobs2 = [
     ["rules", manifest.blobs.rulesSha256],
     ["evaluator configuration", manifest.blobs.evaluatorConfigSha256],
     ...manifest.blobs.skillSha256s.map((h) => ["skill", h])
   ];
   let rulesText;
-  for (const [name, hex3] of blobs) {
+  for (const [name, hex3] of blobs2) {
     const data = readBlob(folder, hex3);
     if (!data) problems.push(incomplete(at2, `missing ${name} blob blobs/sha256/${hex3}`));
     else if (sha256Hex2(data) !== hex3) problems.push(differs(0, `${name} blob blobs/sha256/${hex3} has another digest`));
@@ -25032,15 +25744,15 @@ function runComparison(ctx, folder) {
     runs.push(r);
   }
   if (codes.some((x) => x !== 0)) return ORDER2.find((x) => codes.includes(x)) ?? EXIT.usage;
-  const [base, cand] = runs;
-  const initial = [base.manifest.initialState.sha256, cand.manifest.initialState.sha256];
+  const [base2, cand] = runs;
+  const initial = [base2.manifest.initialState.sha256, cand.manifest.initialState.sha256];
   if (initial[0] !== initial[1] || fixtureSha !== void 0 && initial[0] !== fixtureSha)
     return usage("baseline and candidate were not recorded from the same initial state");
   const regressions = [];
-  const [b, k] = [outcomeOf(base.events), outcomeOf(cand.events)];
+  const [b, k] = [outcomeOf(base2.events), outcomeOf(cand.events)];
   if (c.criteria.outcome === "same" ? b !== k : b === 0 && k !== 0)
     regressions.push(`outcome: baseline exit ${String(b)}, candidate exit ${String(k)}`);
-  const before = decisionsByAction(base.events);
+  const before = decisionsByAction(base2.events);
   for (const [key, list] of decisionsByAction(cand.events)) {
     const old = before.get(key) ?? [];
     list.forEach((d, i) => {
@@ -25149,8 +25861,8 @@ function statementProblemWith(s, extra) {
   if (!Array.isArray(sub) || sub.length !== 1) return "subject must have exactly one entry";
   const first = sub[0];
   if (!keysAre(first, ["name", "digest"]) || !digestOf(first.digest, COMMIT, "gitCommit")) return "subject[0]";
-  const commit2 = first.digest.gitCommit;
-  if (first.name !== `git-commit:${commit2}`) return "subject[0].name does not match its commit";
+  const commit3 = first.digest.gitCommit;
+  if (first.name !== `git-commit:${commit3}`) return "subject[0].name does not match its commit";
   const p = s.predicate;
   const fields2 = ["result", "passedTests", "failedTests", "verifier", "timeVerified", "policy", "base", "findings", ...Object.keys(extra)];
   if (!keysAre(p, fields2)) return "the predicate's fields";
@@ -25237,9 +25949,9 @@ function check(link, allowedSigners, expectedCommit) {
   if (!isObj2(s) || s.predicateType !== PREDICATE) return red(4, `predicateType is not ${PREDICATE}`);
   const problem = statementProblem2(s);
   if (problem) return red(5, problem);
-  const commit2 = s.subject[0].digest.gitCommit;
-  if (expectedCommit !== void 0 && expectedCommit !== commit2) return red(6, "New commit, not verified");
-  return { ok: true, result: s.predicate.result, commit: commit2, keyid };
+  const commit3 = s.subject[0].digest.gitCommit;
+  if (expectedCommit !== void 0 && expectedCommit !== commit3) return red(6, "New commit, not verified");
+  return { ok: true, result: s.predicate.result, commit: commit3, keyid };
 }
 var byBytes = (a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b));
 function statementBytes(f, predicateType2, extra, problem) {
@@ -25464,10 +26176,10 @@ async function checkGitHubVouched(link, jwks, expectedCommit, predicateType2, ex
   if (problem) return red(6, problem);
   const p = st.predicate;
   if (p.repository !== cl.repository) return red(6, "the repository is not the one GitHub vouched for");
-  const commit2 = st.subject[0].digest.gitCommit;
-  if (cl.event_name === "push" && commit2 !== cl.sha) return red(6, "a push receipt's commit is not the pushed commit");
-  if (expectedCommit !== void 0 && expectedCommit !== commit2) return red(7, "New commit, not verified");
-  return { ok: true, result: p.result, commit: commit2, repository: cl.repository, branch: cl.ref.slice("refs/heads/".length), event: cl.event_name };
+  const commit3 = st.subject[0].digest.gitCommit;
+  if (cl.event_name === "push" && commit3 !== cl.sha) return red(6, "a push receipt's commit is not the pushed commit");
+  if (expectedCommit !== void 0 && expectedCommit !== commit3) return red(7, "New commit, not verified");
+  return { ok: true, result: p.result, commit: commit3, repository: cl.repository, branch: cl.ref.slice("refs/heads/".length), event: cl.event_name };
 }
 async function issueGitHubVouched(f, predicateType2, extra, checks, getToken) {
   const payload = statementBytes(f, predicateType2, extra, (st) => statementProblemWith(st, checks));
@@ -25897,11 +26609,18 @@ var WORDS = {
   "weakened-test": "tests were weakened",
   "scope-creep": "the change goes outside its task"
 };
+function asUnverified(tests) {
+  if (tests.result === "PASSED" && (tests.passedTests === null || tests.passedTests === 0))
+    return { ...tests, result: "UNVERIFIED", reason: "the tests passed but no test count could be read" };
+  if (tests.result === "FAILED" && (tests.failedTests === null || tests.failedTests === 0))
+    return { ...tests, result: "UNVERIFIED", reason: `the test command failed: ${tests.reason ?? "no reason given"}` };
+  return null;
+}
 function verdictHeadline(label, findings, tests) {
   const notDone = (why) => `🔴 **Not done**: ${why}`;
-  if (tests?.result === "FAILED") {
-    const n = tests.failedTests;
-    if (n === null || n === 0) return notDone(`the test command failed (${tests.reason ?? "no reason given"}).`);
+  const unverified = tests === null ? null : asUnverified(tests);
+  if (tests?.result === "FAILED" && unverified === null) {
+    const n = tests.failedTests ?? 0;
     return notDone(n === 1 ? "1 test fails." : `${n} tests fail.`);
   }
   if (label !== "clean") {
@@ -25910,6 +26629,7 @@ function verdictHeadline(label, findings, tests) {
     const where = f.path === void 0 ? "" : ` in ${f.path}`;
     return notDone(`${WORDS[label] ?? label}: ${f.code}${where}${more > 0 ? `, and ${more} more below` : ""}.`);
   }
+  if (unverified !== null) return `⚪ **Unverified**: the tests could not be checked (${unverified.reason}).`;
   if (tests?.result === "PASSED")
     return `🟢 **Verified done**: tests pass at this commit (${tests.passedTests ?? 0} passed, 0 failed) and no check found a problem.`;
   if (tests === null) return "⚪ **Unverified**: the tests were not run.";
@@ -25958,9 +26678,10 @@ function readTests(path) {
 }
 function testsLine(t) {
   if (t === null) return "Tests: not checked (scan never runs them).";
+  const unverified = asUnverified(t);
+  if (unverified !== null) return `Tests: Unverified (${unverified.reason}).`;
   if (t.result === "PASSED") return `Tests: passed at the head commit (${t.passedTests ?? 0} passed, 0 failed).`;
   if (t.result === "UNVERIFIED") return `Tests: Unverified (${t.reason ?? "no reason given"}).`;
-  if (t.failedTests === null || t.failedTests === 0) return `Not done: the test command failed (${t.reason ?? "no reason given"}).`;
   return t.failedTests === 1 ? "Not done: 1 test fails." : `Not done: ${t.failedTests} tests fail.`;
 }
 var DECLARE = /^DELETES: (\S+) - (\S.*)$/;
@@ -26055,8 +26776,8 @@ async function runScan(io, cwd, opts) {
     io.err(`corerig: cannot resolve --head ${opts.head ?? "HEAD"}`);
     return 1;
   }
-  const base = resolveCommit(cwd, opts.base ?? `${head}^`);
-  if (base === null) {
+  const base2 = resolveCommit(cwd, opts.base ?? `${head}^`);
+  if (base2 === null) {
     io.err(`corerig: cannot resolve --base ${opts.base ?? `${head}^`}`);
     return 1;
   }
@@ -26065,7 +26786,7 @@ async function runScan(io, cwd, opts) {
   let entries;
   try {
     treeOid = await git2.treeOfCommit(head);
-    entries = [...await git2.diffTreeRaw(base, treeOid)].sort((a, b) => byteCompare(a.path, b.path));
+    entries = [...await git2.diffTreeRaw(base2, treeOid)].sort((a, b) => byteCompare(a.path, b.path));
   } catch {
     io.err("corerig: scan could not read the git objects");
     return 1;
@@ -26074,7 +26795,7 @@ async function runScan(io, cwd, opts) {
   const excused = [...new Set(declared)].filter(isDeleted).sort(byteCompare);
   const declaredNotes = [...new Set(declared)].sort(byteCompare).map((p) => excused.includes(p) ? `declared-delete ${p}` : `declared-not-deleted ${p}`);
   const task = {
-    baseOid: base,
+    baseOid: base2,
     touch: opts.touch === void 0 ? ["**"] : commaList(opts.touch),
     frozen: commaList(opts.frozen),
     snapshotsDeclared: false,
@@ -26085,7 +26806,7 @@ async function runScan(io, cwd, opts) {
   const proposal = {
     schemaVersion: 1,
     intent: "patch",
-    baseOid: base,
+    baseOid: base2,
     treeOid,
     diffSha256: diffDigest(entries),
     taskSpecSha256: taskSpecSha256(task),
@@ -26120,9 +26841,9 @@ async function runScan(io, cwd, opts) {
   notes.push(...declaredNotes);
   const label = plain2 ?? ORDER3.find((l) => findings.some((f) => f.label === l)) ?? "clean";
   const tests = given === null ? null : given.head === head ? { result: given.result, passedTests: given.passedTests, failedTests: given.failedTests, reason: given.reason } : { result: "UNVERIFIED", passedTests: null, failedTests: null, reason: "tests ran on another commit" };
-  const decision = label !== "clean" || tests !== null && tests.result !== "PASSED";
+  const decision = label !== "clean" || tests !== null && (tests.result !== "PASSED" || asUnverified(tests) !== null);
   if (opts.json) {
-    io.out(JSON.stringify({ kind: "corerig.scan", version: 1, base, head, label, findings, notes, ...tests ? { tests } : {} }));
+    io.out(JSON.stringify({ kind: "corerig.scan", version: 1, base: base2, head, label, findings, notes, ...tests ? { tests } : {} }));
   } else {
     io.out(`label: ${label}`);
     for (const f of findings) io.out(`  ${f.label} ${f.code}${f.path === void 0 ? "" : ` ${f.path}`}`);
@@ -26139,7 +26860,7 @@ async function runScan(io, cwd, opts) {
         gate: "corerig.scan",
         policy: { lang: "cel", expr, sha256: sha256Hex(expr) },
         inputs: {
-          base,
+          base: base2,
           head,
           label,
           findings,
@@ -26159,7 +26880,7 @@ async function runScan(io, cwd, opts) {
       const result2 = findings.length > 0 || failed > 0 ? "FAILED" : tests?.result === "PASSED" && passed >= 1 ? "PASSED" : "UNVERIFIED";
       const fields2 = {
         head,
-        base,
+        base: base2,
         result: result2,
         version: VERIFIER_VERSION,
         timeVerified: (/* @__PURE__ */ new Date()).toISOString().replace(/\.\d{3}Z$/, "Z"),
@@ -26190,7 +26911,7 @@ async function runScan(io, cwd, opts) {
       "<!-- CoreRig verdict -->",
       verdictHeadline(label, findings, tests),
       `Scan label: ${code(label)} (shadow: it reports and does not block).`,
-      `Head commit ${code(head)}, base ${code(base)}.`,
+      `Head commit ${code(head)}, base ${code(base2)}.`,
       ...findings.map((f) => `- ${code(f.label)} ${code(f.code)}${f.path === void 0 ? "" : ` ${code(f.path)}`}`),
       ...notes.map((n) => `- note: ${code(n)}`),
       testsLine(tests),
@@ -26213,18 +26934,19 @@ async function runScan(io, cwd, opts) {
 }
 
 // src/prevalidate/run-tests.ts
-import { existsSync as existsSync6, readdirSync as readdirSync2, readFileSync as readFileSync9, writeFileSync as writeFileSync6 } from "node:fs";
+import { existsSync as existsSync6, mkdtempSync as mkdtempSync4, readdirSync as readdirSync2, readFileSync as readFileSync9, rmSync as rmSync3, statSync as statSync5, writeFileSync as writeFileSync6 } from "node:fs";
+import { tmpdir as tmpdir4 } from "node:os";
 import { join as join9, resolve as resolve8 } from "node:path";
 
 // src/prove/run-group.ts
-import { spawn } from "node:child_process";
+import { spawn as spawn2 } from "node:child_process";
 function runGroup(cmd, args, cwd, env, seconds) {
   return new Promise((done) => {
     let output = "";
     let timedOut = false;
     let child;
     try {
-      child = spawn(cmd, args, { cwd, env, detached: process.platform !== "win32", stdio: ["ignore", "pipe", "pipe"] });
+      child = spawn2(cmd, args, { cwd, env, detached: process.platform !== "win32", stdio: ["ignore", "pipe", "pipe"] });
     } catch (e) {
       done({ exit: null, output, reason: `could not start ${cmd}: ${e instanceof Error ? e.message.split("\n")[0] : String(e)}` });
       return;
@@ -26264,6 +26986,13 @@ var USAGE4 = [
 var NO_DEPS = "dependencies are not installed (no node_modules: the install failed, or the repo has none of bun.lock, bun.lockb, pnpm-lock.yaml, yarn.lock or package-lock.json, the only lockfiles installed, or yarn Plug'n'Play keeps no node_modules)";
 var OID4 = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
 var ANSI = /\u001b\[[0-9;?]*[ -\/]*[@-~]/g;
+var PY_TEST_IGNORE = /* @__PURE__ */ new Set(["node_modules", "vendor", "fixtures", "__fixtures__", "testdata", "dist"]);
+var PY_TEST_FILE = /^(?:test_[^/]*|[^/]*_test)\.py$/;
+var MAVEN_ARGS = ["--batch-mode", "--no-transfer-progress", "--fail-at-end", "test"];
+var GRADLE_ARGS = ["test", "--continue", "--console=plain", "--no-daemon"];
+var GRADLE_MARKERS = ["build.gradle", "build.gradle.kts", "settings.gradle", "settings.gradle.kts"];
+var JAVA_WALK_SKIP = /* @__PURE__ */ new Set([".git", "node_modules"]);
+var DOTNET_ENV = { DOTNET_CLI_TELEMETRY_OPTOUT: "1", DOTNET_NOLOGO: "1" };
 function commit(cwd, ref) {
   if (!ref || ref.startsWith("-")) return null;
   try {
@@ -26318,6 +27047,18 @@ function isPython(cwd) {
     return false;
   }
 }
+function hasPythonTests(cwd) {
+  try {
+    return git(cwd, ["ls-files", "-z"]).split("\0").some((p) => {
+      if (!p) return false;
+      const parts = p.split("/");
+      const name = parts[parts.length - 1] ?? "";
+      return PY_TEST_FILE.test(name) && !parts.some((s) => PY_TEST_IGNORE.has(s));
+    });
+  } catch {
+    return false;
+  }
+}
 function countPytest(raw) {
   let found = null;
   for (const m of raw.replace(ANSI, "").matchAll(/^=*\s*((?:\d+ [a-z]+(?:, )?)+) in \d+(?:\.\d+)?s\b.*$/gm)) {
@@ -26327,8 +27068,8 @@ function countPytest(raw) {
   return found;
 }
 function judgePytest(head, run4) {
-  const base = { kind: "corerig.tests", version: 1, head, command: "python3 -m pytest" };
-  const unverified = (reason, exit) => ({ ...base, result: "UNVERIFIED", exit, passedTests: null, failedTests: null, reason });
+  const base2 = { kind: "corerig.tests", version: 1, head, command: "python3 -m pytest" };
+  const unverified = (reason, exit) => ({ ...base2, result: "UNVERIFIED", exit, passedTests: null, failedTests: null, reason });
   if (run4.exit === null) return unverified(run4.reason ?? "no exit code", null);
   if (run4.output.includes("No module named pytest")) return unverified("pytest is not installed", run4.exit);
   if (run4.exit === 5) return unverified("no tests found", 5);
@@ -26336,28 +27077,212 @@ function judgePytest(head, run4) {
   const counts = countPytest(run4.output);
   const passedTests = counts?.passed ?? null;
   const failedTests = counts?.failed ?? null;
-  if (run4.exit !== 0) return { ...base, result: "FAILED", exit: run4.exit, passedTests, failedTests, reason: `exit ${run4.exit}` };
+  if (run4.exit !== 0) return { ...base2, result: "FAILED", exit: run4.exit, passedTests, failedTests, reason: `exit ${run4.exit}` };
   if (counts === null || counts.passed === 0 && counts.failed === 0) return unverified("no test count found", 0);
-  if (counts.failed > 0) return { ...base, result: "FAILED", exit: 0, passedTests, failedTests, reason: "tests failed with exit 0" };
-  return { ...base, result: "PASSED", exit: 0, passedTests, failedTests, reason: null };
+  if (counts.failed > 0) return { ...base2, result: "FAILED", exit: 0, passedTests, failedTests, reason: "tests failed with exit 0" };
+  return { ...base2, result: "PASSED", exit: 0, passedTests, failedTests, reason: null };
 }
-function runChild(cmd, args, cwd, seconds) {
-  const env = { ...process.env, CI: "true" };
+function isFile2(path) {
+  try {
+    return statSync5(path).isFile();
+  } catch {
+    return false;
+  }
+}
+function javaSpec(cwd) {
+  if (isFile2(join9(cwd, "pom.xml"))) {
+    return isFile2(join9(cwd, "mvnw")) ? { cmd: "sh", args: ["./mvnw", ...MAVEN_ARGS], command: "./mvnw test" } : { cmd: "mvn", args: [...MAVEN_ARGS], command: "mvn test" };
+  }
+  if (GRADLE_MARKERS.some((f) => isFile2(join9(cwd, f)))) {
+    return isFile2(join9(cwd, "gradlew")) ? { cmd: "sh", args: ["./gradlew", ...GRADLE_ARGS], command: "./gradlew test" } : { cmd: "gradle", args: [...GRADLE_ARGS], command: "gradle test" };
+  }
+  return null;
+}
+function trackedFiles(cwd) {
+  try {
+    return new Set(git(cwd, ["ls-files", "-z"]).split("\0").filter(Boolean));
+  } catch {
+    return /* @__PURE__ */ new Set();
+  }
+}
+function isJavaReport(rel) {
+  const parts = rel.split("/");
+  const name = parts[parts.length - 1] ?? "";
+  if (!name.startsWith("TEST-") || !name.endsWith(".xml")) return false;
+  return parts.length >= 2 && parts[parts.length - 2] === "surefire-reports" || /(?:^|\/)build\/test-results\//.test(rel);
+}
+function xmlAttr(tag, name) {
+  const m = new RegExp(`(?:^|\\s)${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`).exec(tag);
+  const v = m?.[1] ?? m?.[2] ?? "";
+  return /^\d+$/.test(v) ? Number(v) : 0;
+}
+function countJavaReports(cwd, startedAt) {
+  const tracked = trackedFiles(cwd);
+  const files = [];
+  const walk2 = (relDir) => {
+    const absDir = relDir ? join9(cwd, relDir) : cwd;
+    let entries;
+    try {
+      entries = readdirSync2(absDir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry2 of entries) {
+      if (JAVA_WALK_SKIP.has(entry2.name)) continue;
+      const rel = relDir ? `${relDir}/${entry2.name}` : entry2.name;
+      if (entry2.isDirectory()) {
+        walk2(rel);
+      } else if (entry2.isFile() && isJavaReport(rel) && !tracked.has(rel)) {
+        try {
+          if (statSync5(join9(cwd, rel)).mtimeMs >= startedAt - 2e3) files.push(rel);
+        } catch {
+        }
+      }
+    }
+  };
+  walk2("");
+  if (files.length === 0) return null;
+  let tests = 0;
+  let failures = 0;
+  let errors = 0;
+  let skipped = 0;
+  for (const rel of files) {
+    let text2;
+    try {
+      text2 = readFileSync9(join9(cwd, rel), "utf8");
+    } catch {
+      continue;
+    }
+    for (const m of text2.matchAll(/<testsuite(?=[\s/>])([^>]*)>/g)) {
+      const tag = m[1] ?? "";
+      tests += xmlAttr(tag, "tests");
+      failures += xmlAttr(tag, "failures");
+      errors += xmlAttr(tag, "errors");
+      skipped += xmlAttr(tag, "skipped");
+    }
+  }
+  return { passed: Math.max(0, tests - failures - errors - skipped), failed: failures + errors };
+}
+function csharpSpec(cwd) {
+  let entries;
+  try {
+    entries = readdirSync2(cwd);
+  } catch {
+    return null;
+  }
+  const solutions = [];
+  const projects = [];
+  for (const name of entries) {
+    if (name.endsWith(".sln") || name.endsWith(".slnx")) {
+      if (isFile2(join9(cwd, name))) solutions.push(name);
+    } else if (name.endsWith(".csproj")) {
+      if (isFile2(join9(cwd, name))) projects.push(name);
+    }
+  }
+  if (solutions.length === 0 && projects.length === 0) return null;
+  const firstSolution = solutions[0];
+  if (solutions.length === 1 && firstSolution !== void 0) return { kind: "target", target: firstSolution };
+  const firstProject = projects[0];
+  if (solutions.length === 0 && projects.length === 1 && firstProject !== void 0) return { kind: "target", target: firstProject };
+  const names = [...solutions, ...projects].sort((a, b) => a < b ? -1 : a > b ? 1 : 0);
+  return { kind: "ambiguous", names };
+}
+function countTrxReports(resultsDir) {
+  const files = [];
+  const walk2 = (dir) => {
+    let entries;
+    try {
+      entries = readdirSync2(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry2 of entries) {
+      const full = join9(dir, entry2.name);
+      if (entry2.isDirectory()) {
+        walk2(full);
+      } else if (entry2.isFile() && entry2.name.endsWith(".trx")) {
+        files.push(full);
+      }
+    }
+  };
+  walk2(resultsDir);
+  if (files.length === 0) return null;
+  let passed = 0;
+  let failed = 0;
+  for (const file of files) {
+    let text2;
+    try {
+      text2 = readFileSync9(file, "utf8");
+    } catch {
+      continue;
+    }
+    const m = /<Counters(?=[\s/>])([^>]*)>/.exec(text2);
+    if (!m) continue;
+    const tag = m[1] ?? "";
+    passed += xmlAttr(tag, "passed");
+    failed += xmlAttr(tag, "failed") + xmlAttr(tag, "error") + xmlAttr(tag, "timeout") + xmlAttr(tag, "aborted");
+  }
+  return { passed, failed };
+}
+function judgeReports(head, command, run4, counts) {
+  const base2 = { kind: "corerig.tests", version: 1, head, command };
+  const unverified = (reason, exit) => ({ ...base2, result: "UNVERIFIED", exit, passedTests: null, failedTests: null, reason });
+  if (run4.exit === null) return unverified(run4.reason ?? "no exit code", null);
+  if (counts === null) {
+    return run4.exit === 0 ? unverified("no test reports found", 0) : unverified(`the build stopped before any test ran (exit ${run4.exit})`, run4.exit);
+  }
+  if (counts.failed > 0) {
+    return {
+      ...base2,
+      result: "FAILED",
+      exit: run4.exit,
+      passedTests: counts.passed,
+      failedTests: counts.failed,
+      reason: run4.exit === 0 ? "tests failed with exit 0" : `exit ${run4.exit}`
+    };
+  }
+  if (run4.exit !== 0) return unverified(`the build failed outside the tests (exit ${run4.exit})`, run4.exit);
+  if (counts.passed >= 1) return { ...base2, result: "PASSED", exit: 0, passedTests: counts.passed, failedTests: 0, reason: null };
+  return unverified("no tests ran", 0);
+}
+function runChild(cmd, args, cwd, seconds, extraEnv) {
+  const env = { ...process.env, ...extraEnv, CI: "true" };
   delete env.CORERIG_SIGNING_KEY;
   return runGroup(cmd, args, cwd, env, seconds);
 }
 function judge(head, run4) {
-  const base = { kind: "corerig.tests", version: 1, head, command: "npm test" };
-  const unverified = (reason, exit = null) => ({ ...base, result: "UNVERIFIED", exit, passedTests: null, failedTests: null, reason });
+  const base2 = { kind: "corerig.tests", version: 1, head, command: "npm test" };
+  const unverified = (reason, exit = null) => ({ ...base2, result: "UNVERIFIED", exit, passedTests: null, failedTests: null, reason });
   if (run4 === null) return unverified("no test command");
   if (run4.exit === null) return unverified(run4.reason ?? "no exit code");
   const counts = countTests(run4.output);
   const passedTests = counts?.passed ?? null;
   const failedTests = counts?.failed ?? null;
-  if (run4.exit !== 0) return { ...base, result: "FAILED", exit: run4.exit, passedTests, failedTests, reason: `exit ${run4.exit}` };
+  if (run4.exit !== 0) return { ...base2, result: "FAILED", exit: run4.exit, passedTests, failedTests, reason: `exit ${run4.exit}` };
   if (counts === null || counts.passed === 0 && counts.failed === 0) return unverified("no test count found", 0);
-  if (counts.failed > 0) return { ...base, result: "FAILED", exit: 0, passedTests, failedTests, reason: "tests failed with exit 0" };
-  return { ...base, result: "PASSED", exit: 0, passedTests, failedTests, reason: null };
+  if (counts.failed > 0) return { ...base2, result: "FAILED", exit: 0, passedTests, failedTests, reason: "tests failed with exit 0" };
+  return { ...base2, result: "PASSED", exit: 0, passedTests, failedTests, reason: null };
+}
+var sum = (a, b) => a === null || b === null ? null : a + b;
+function combine(head, npm, py) {
+  const parts = [
+    { prefix: "npm test", rec: npm },
+    { prefix: "pytest", rec: py }
+  ];
+  const bad = parts.find((p) => p.rec.result === "FAILED") ?? parts.find((p) => p.rec.result === "UNVERIFIED");
+  const result = bad ? bad.rec.result : "PASSED";
+  const knownFailed = npm.failedTests === null ? py.failedTests : py.failedTests === null ? npm.failedTests : npm.failedTests + py.failedTests;
+  return {
+    kind: "corerig.tests",
+    version: 1,
+    head,
+    command: "npm test && python3 -m pytest",
+    result,
+    exit: bad ? bad.rec.exit : 0,
+    passedTests: sum(npm.passedTests, py.passedTests),
+    failedTests: result === "FAILED" ? knownFailed : sum(npm.failedTests, py.failedTests),
+    reason: bad ? `${bad.prefix}: ${bad.rec.reason ?? "unknown"}` : null
+  };
 }
 var TAIL_LINES = 80;
 function showTail(io, output) {
@@ -26385,13 +27310,70 @@ async function runTests(io, cwd, opts) {
     io.err("corerig: --timeout must be a whole number of seconds from 1 to 3600");
     return 1;
   }
-  const base = { kind: "corerig.tests", version: 1, head, command: "npm test" };
-  const npm = testScript(cwd) !== null;
+  const base2 = { kind: "corerig.tests", version: 1, head, command: "npm test" };
+  const noDeps = () => ({ ...base2, result: "UNVERIFIED", exit: null, passedTests: null, failedTests: null, reason: NO_DEPS });
+  const script = testScript(cwd);
+  const npm = script !== null;
   const skip = npm && depsMissing(cwd);
-  const python = !npm && isPython(cwd);
-  const run4 = skip ? null : python ? await runChild("python3", ["-m", "pytest"], cwd, seconds) : npm ? await runChild("npm", ["test"], cwd, seconds) : null;
-  const record2 = skip ? { ...base, result: "UNVERIFIED", exit: null, passedTests: null, failedTests: null, reason: NO_DEPS } : python ? judgePytest(head, run4) : judge(head, run4);
-  if (run4 !== null && record2.result !== "PASSED") showTail(io, run4.output);
+  const python = isPython(cwd);
+  const mixed = script !== null && python && !/\bpytest\b/.test(script) && hasPythonTests(cwd);
+  let record2;
+  if (mixed) {
+    const npmRun = skip ? null : await runChild("npm", ["test"], cwd, seconds);
+    const npmRec = skip ? noDeps() : judge(head, npmRun);
+    const pyRun = await runChild("python3", ["-m", "pytest"], cwd, seconds);
+    const pyRec = judgePytest(head, pyRun);
+    record2 = combine(head, npmRec, pyRec);
+    if (npmRun !== null && npmRec.result !== "PASSED") showTail(io, npmRun.output);
+    if (pyRec.result !== "PASSED") showTail(io, pyRun.output);
+  } else if (!npm && !python) {
+    const java = javaSpec(cwd);
+    if (java !== null) {
+      const startedAt = Date.now();
+      const run4 = await runChild(java.cmd, java.args, cwd, seconds);
+      const counts = run4.exit === null ? null : countJavaReports(cwd, startedAt);
+      record2 = judgeReports(head, java.command, run4, counts);
+      if (record2.result !== "PASSED") showTail(io, run4.output);
+    } else {
+      const csharp = csharpSpec(cwd);
+      if (csharp === null) {
+        record2 = judge(head, null);
+      } else if (csharp.kind === "ambiguous") {
+        record2 = {
+          kind: "corerig.tests",
+          version: 1,
+          head,
+          command: "dotnet test",
+          result: "UNVERIFIED",
+          exit: null,
+          passedTests: null,
+          failedTests: null,
+          reason: `more than one solution or project file at the top level: ${csharp.names.join(", ")}`
+        };
+      } else {
+        const resultsDir = mkdtempSync4(join9(tmpdir4(), "corerig-trx-"));
+        try {
+          const run4 = await runChild(
+            "dotnet",
+            ["test", csharp.target, "--nologo", "--logger", "trx", "--results-directory", resultsDir],
+            cwd,
+            seconds,
+            DOTNET_ENV
+          );
+          const counts = run4.exit === null ? null : countTrxReports(resultsDir);
+          record2 = judgeReports(head, `dotnet test ${csharp.target}`, run4, counts);
+          if (record2.result !== "PASSED") showTail(io, run4.output);
+        } finally {
+          rmSync3(resultsDir, { recursive: true, force: true });
+        }
+      }
+    }
+  } else {
+    const pyOnly = !npm && python;
+    const run4 = skip ? null : pyOnly ? await runChild("python3", ["-m", "pytest"], cwd, seconds) : npm ? await runChild("npm", ["test"], cwd, seconds) : null;
+    record2 = skip ? noDeps() : pyOnly ? judgePytest(head, run4) : judge(head, run4);
+    if (run4 !== null && record2.result !== "PASSED") showTail(io, run4.output);
+  }
   try {
     writeFileSync6(resolve8(cwd, opts.out), `${JSON.stringify(record2)}
 `);
@@ -26402,9 +27384,252 @@ async function runTests(io, cwd, opts) {
   return 0;
 }
 
-// src/prevalidate/badge.ts
-import { writeFileSync as writeFileSync7 } from "node:fs";
+// src/prevalidate/proof.ts
+import { readFileSync as readFileSync10, writeFileSync as writeFileSync8 } from "node:fs";
+import { resolve as resolve10 } from "node:path";
+
+// src/prevalidate/proof-old.ts
+import { chmodSync as chmodSync2, existsSync as existsSync7, mkdirSync as mkdirSync4, mkdtempSync as mkdtempSync5, renameSync as renameSync2, rmSync as rmSync4, writeFileSync as writeFileSync7 } from "node:fs";
+import { basename as basename2, delimiter, dirname as dirname2, join as join10, resolve as resolve9, sep as sep3 } from "node:path";
+var ANSI2 = /\u001b\[[0-9;?]*[ -\/]*[@-~]/g;
+var DEPS = /^(?:package\.json|package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.yaml|bun\.lock|bun\.lockb|requirements[^/]*\.txt|pyproject\.toml|poetry\.lock|uv\.lock|Pipfile|Pipfile\.lock|setup\.cfg|setup\.py|pdm\.lock)$/;
+var depsOnly = (codePaths) => codePaths.length > 0 && codePaths.every((p) => DEPS.test(basename2(p)));
+function readHeadTests(text2, head) {
+  try {
+    const t = JSON.parse(text2);
+    if (t === null || typeof t !== "object" || Array.isArray(t)) return null;
+    if (t.kind !== "corerig.tests" || t.version !== 1 || t.head !== head || t.result !== "PASSED") return null;
+    if (t.command !== "npm test" && t.command !== "python3 -m pytest") return null;
+    if (typeof t.passedTests !== "number" || !Number.isSafeInteger(t.passedTests) || t.passedTests < 0) return null;
+    return { command: t.command, passedTests: t.passedTests };
+  } catch {
+    return null;
+  }
+}
+function summaries(raw) {
+  const text2 = raw.replace(ANSI2, "");
+  const sums = [];
+  const pass2 = [...text2.matchAll(/^(?:# |ℹ )pass (\d+)\s*$/gm)].map((m) => Number(m[1]));
+  const fail2 = [...text2.matchAll(/^(?:# |ℹ )fail (\d+)\s*$/gm)].map((m) => Number(m[1]));
+  for (let i = 0; i < Math.max(pass2.length, fail2.length); i++) sums.push({ passed: pass2[i] ?? 0, failed: fail2[i] ?? 0 });
+  for (const m of text2.matchAll(/^\s*Tests:?\s+(.*)$/gm)) {
+    const f = /(\d+) failed/.exec(m[1]);
+    const p = /(\d+) passed/.exec(m[1]);
+    if (f || p) sums.push({ passed: p ? Number(p[1]) : 0, failed: f ? Number(f[1]) : 0 });
+  }
+  for (const m of text2.matchAll(/^=*\s*((?:\d+ [a-z]+(?:, )?)+) in \d+(?:\.\d+)?s\b.*$/gm)) {
+    const n = (re) => [...m[1].matchAll(re)].reduce((a, x) => a + Number(x[1]), 0);
+    sums.push({ passed: n(/(\d+) passed/g), failed: n(/(\d+) failed/g) + n(/(\d+) errors?\b/g) });
+  }
+  const only = sums.length === 1 ? sums[0] : { passed: 0, failed: 0 };
+  return { count: sums.length, ...only };
+}
+var unsafe = (p) => p === "" || p.startsWith("/") || p.includes("\\") || p.split("/").some((s) => s === ".." || s === "." || s === "" || s.toLowerCase() === ".git");
+async function writeOldTree(port, dir, hFiles, bFiles, codePaths) {
+  const files = new Map(hFiles.map((e) => [e.path, e]));
+  const bByPath = new Map(bFiles.map((e) => [e.path, e]));
+  for (const p of codePaths) {
+    const b = bByPath.get(p);
+    if (b) files.set(p, b);
+    else files.delete(p);
+  }
+  const root = resolve9(dir);
+  for (const [path, e] of [...files].sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)) {
+    if (e.type !== "blob" || e.mode !== "100644" && e.mode !== "100755") continue;
+    if (unsafe(path)) throw new Error(`unsafe path ${path}`);
+    const target = resolve9(root, path);
+    if (!target.startsWith(root + sep3)) throw new Error(`unsafe path ${path}`);
+    mkdirSync4(dirname2(target), { recursive: true });
+    writeFileSync7(target, await port.blob(e.oid));
+    if (e.mode === "100755") chmodSync2(target, 493);
+  }
+}
+function pythonPath(tmp, cwd) {
+  const drop = /* @__PURE__ */ new Set([resolve9(cwd), resolve9(cwd, "src")]);
+  const inherited = (process.env.PYTHONPATH ?? "").split(delimiter).filter((p) => p !== "" && !drop.has(resolve9(p)));
+  return [tmp, ...existsSync7(join10(tmp, "src")) ? [join10(tmp, "src")] : [], ...inherited].join(delimiter);
+}
+async function runOldCode(args) {
+  const unjudged2 = (reason, oldPassed = null) => ({ oldCode: "old-unjudged", oldPassed, reason });
+  const cwd = resolve9(args.cwd);
+  const modules = join10(cwd, "node_modules");
+  let tmp = null;
+  let moved = false;
+  try {
+    tmp = mkdtempSync5(join10(dirname2(cwd), `.${basename2(cwd)}-old-code-`));
+    await writeOldTree(args.port, tmp, args.hFiles, args.bFiles, args.codePaths);
+    if (existsSync7(modules)) {
+      if (existsSync7(join10(tmp, "node_modules"))) return unjudged2("node_modules is tracked in git; cannot place the installed one");
+      renameSync2(modules, join10(tmp, "node_modules"));
+      moved = true;
+    }
+    const env = { ...process.env, CI: "true" };
+    delete env.CORERIG_SIGNING_KEY;
+    const py = args.headTests.command === "python3 -m pytest";
+    if (py) env.PYTHONPATH = pythonPath(tmp, cwd);
+    const run4 = py ? await runGroup("python3", ["-m", "pytest"], tmp, env, args.seconds) : await runGroup("npm", ["test"], tmp, env, args.seconds);
+    if (run4.exit === null) return unjudged2(run4.reason ?? "the test command did not finish");
+    const s = summaries(run4.output);
+    const oldPassed = s.count === 1 ? s.passed : null;
+    if (run4.exit !== 0) return { oldCode: "old-fail", oldPassed, reason: null };
+    if (s.count !== 1) return unjudged2(`expected one test summary, found ${s.count}`);
+    if (s.failed > 0) return { oldCode: "old-fail", oldPassed, reason: null };
+    if (s.passed !== args.headTests.passedTests)
+      return unjudged2(`${s.passed} passed on the old code, ${args.headTests.passedTests} at the head`, oldPassed);
+    return { oldCode: "old-pass", oldPassed, reason: null };
+  } catch (e) {
+    return unjudged2(`setup failed: ${String(e?.message ?? e).split("\n")[0]}`);
+  } finally {
+    if (moved && tmp !== null) {
+      try {
+        renameSync2(join10(tmp, "node_modules"), modules);
+      } catch {
+        tmp = null;
+      }
+    }
+    if (tmp !== null) rmSync4(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+  }
+}
+
+// src/prevalidate/proof.ts
 var USAGE5 = [
+  "usage: corerig proof --base <ref> --head <ref> --out <file> [--run-old --head-tests <file> [--wip] [--timeout <s>]]",
+  "  Says when a pull request's tests were written: in the same pull request as the code (same-pr), before it",
+  "  (pre-written), or not at all (no-new-tests); no-code when only tests, docs or test config changed. Reads git",
+  "  only; base is the merge-base of the two refs. Writes one line of JSON to --out and exits 0, even when unjudged.",
+  "  --run-old: for same-pr, runs the head's test command (from the --head-tests record) once on the code as it was",
+  "  before, the pull request's tests kept; old-pass only on exit 0, one summary, 0 failed and the head's pass count.",
+  "  --timeout is whole seconds from 1 to 3600 (default 600)."
+];
+var OID5 = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
+var MARKDOWN = /\.mdx?$/i;
+var CONFIG = /^(?:vitest\.config\..+|vitest\.workspace\..+|jest\.config\..+|conftest\.py|pytest\.ini|tox\.ini)$/;
+var SOURCE = /\.(?:[cm]?[jt]sx?|py)$/;
+var base = (p) => p.slice(p.lastIndexOf("/") + 1);
+var isConfig = (p) => CONFIG.test(base(p));
+var isPending = (p) => p.endsWith(".pending");
+var isNotCode = (p) => isTestPath(p) || isSnapshotPath(p) || MARKDOWN.test(p) || isPending(p) || isConfig(p);
+var isScannable = (p) => isTestPath(p) && !isPending(p) && !isSnapshotPath(p) && !MARKDOWN.test(p) && !isConfig(p) && SOURCE.test(p);
+function commit2(cwd, ref) {
+  try {
+    const oid = git(cwd, ["rev-parse", "--verify", "--quiet", "--end-of-options", `${ref}^{commit}`]).trim();
+    return OID5.test(oid) ? oid : null;
+  } catch {
+    return null;
+  }
+}
+function mergeBase(cwd, a, b) {
+  try {
+    const oid = git(cwd, ["merge-base", a, b]).trim();
+    return OID5.test(oid) ? oid : null;
+  } catch {
+    return null;
+  }
+}
+async function totals(port, files) {
+  const t = { names: /* @__PURE__ */ new Map(), dynamic: 0, assertions: 0 };
+  for (const f of files) {
+    const source = new TextDecoder("utf-8").decode(await port.blob(f.oid));
+    const n = testNames(source, f.path);
+    for (const name of n.names) t.names.set(name, (t.names.get(name) ?? 0) + 1);
+    t.dynamic += n.dynamic.length;
+    t.assertions += textStats(source, f.path).assertions;
+  }
+  return t;
+}
+var blobs = async (port, commitOid) => (await port.lsTree(await port.treeOfCommit(commitOid))).filter((e) => e.type === "blob");
+async function classify2(port, b, h) {
+  const bTree = await port.treeOfCommit(b);
+  const hTree = await port.treeOfCommit(h);
+  const codePaths = (await port.diffTreeRaw(bTree, hTree)).map((e) => e.path).filter((p) => !isNotCode(p));
+  const codeChanged = codePaths.length > 0;
+  const bFiles = await blobs(port, b);
+  const hFiles = await blobs(port, h);
+  const bScannable = new Set(bFiles.filter((e) => isScannable(e.path)).map((e) => e.oid));
+  const bOther = new Set(bFiles.filter((e) => !isScannable(e.path)).map((e) => e.oid));
+  const hScan = hFiles.filter((e) => isScannable(e.path));
+  const pre2 = [];
+  for (const e of hScan)
+    if (bOther.has(e.oid) && !bScannable.has(e.oid) && (await port.blob(e.oid)).length > 0) pre2.push(e);
+  const hw = hScan.filter((e) => !pre2.includes(e));
+  const bt = await totals(port, bFiles.filter((e) => isScannable(e.path)));
+  const ht = await totals(port, hw);
+  let newNames = 0;
+  for (const [name, n] of ht.names) newNames += Math.max(0, n - (bt.names.get(name) ?? 0));
+  const wroteTests = newNames > 0 || ht.dynamic > bt.dynamic || ht.assertions > bt.assertions;
+  const preWritten = pre2.length > 0;
+  const cls = !codeChanged ? "no-code" : wroteTests ? "same-pr" : preWritten ? "pre-written" : "no-new-tests";
+  return { class: cls, preWritten, wroteTests, newNames, bFiles, hFiles, codePaths };
+}
+function readHeadTestsFile(path, head) {
+  try {
+    return readHeadTests(readFileSync10(path, "utf8"), head);
+  } catch {
+    return null;
+  }
+}
+var unjudged = (head, b, reason) => ({
+  kind: "corerig.proof",
+  version: 1,
+  head,
+  base: b,
+  class: "unjudged",
+  preWritten: false,
+  wroteTests: false,
+  newNames: 0,
+  oldCode: "old-skipped",
+  oldPassed: null,
+  reason
+});
+async function runProof(io, cwd, opts) {
+  if (opts.help) {
+    for (const l of USAGE5) io.out(l);
+    return 0;
+  }
+  const bad = (flag, why) => {
+    io.err(`corerig: proof --${flag} ${why}`);
+    for (const l of USAGE5) io.err(l);
+    return 1;
+  };
+  if (!opts.out) return bad("out", "is required");
+  if (!opts.base) return bad("base", "is required");
+  if (!opts.head) return bad("head", "is required");
+  if (opts.base.startsWith("-")) return bad("base", "must be a ref, not an option");
+  if (opts.head.startsWith("-")) return bad("head", "must be a ref, not an option");
+  const raw = opts.timeout ?? "600";
+  const seconds = /^[0-9]+$/.test(raw) ? Number(raw) : NaN;
+  if (opts.runOld) {
+    if (!opts.headTests) return bad("head-tests", "is required with --run-old");
+    if (!(seconds >= 1 && seconds <= 3600)) return bad("timeout", "must be a whole number of seconds from 1 to 3600");
+  }
+  const head = commit2(cwd, opts.head);
+  const other = commit2(cwd, opts.base);
+  let record2;
+  if (head === null) record2 = unjudged(null, null, `head ${opts.head} is not a commit here`);
+  else if (other === null) record2 = unjudged(head, null, `base ${opts.base} is not a commit here (shallow clone?)`);
+  else {
+    const b = mergeBase(cwd, other, head);
+    if (b === null) record2 = unjudged(head, null, "base and head share no history (no merge-base)");
+    else {
+      try {
+        const port = createGitPort(cwd);
+        const { bFiles, hFiles, codePaths, ...facts } = await classify2(port, b, head);
+        record2 = { ...unjudged(head, b, ""), ...facts, reason: null };
+        const headTests = opts.runOld ? readHeadTestsFile(resolve10(cwd, opts.headTests), head) : null;
+        if (headTests !== null && facts.class === "same-pr" && !opts.wip && !depsOnly(codePaths))
+          record2 = { ...record2, ...await runOldCode({ port, cwd, hFiles, bFiles, codePaths, headTests, seconds }) };
+      } catch (e) {
+        record2 = unjudged(head, b, `git could not be read: ${String(e.message ?? e).split("\n")[0]}`);
+      }
+    }
+  }
+  writeFileSync8(resolve10(cwd, opts.out), JSON.stringify(record2) + "\n");
+  return 0;
+}
+
+// src/prevalidate/badge.ts
+import { writeFileSync as writeFileSync9 } from "node:fs";
+var USAGE6 = [
   "usage: corerig badge --out <file> [--rate --history <file>]",
   '  Writes a "Verified by lyam" badge (SVG) to --out and prints the README line. With --rate the badge also shows',
   "  the false-done counts from --history (see `corerig rate`); without it, the rate is never shown."
@@ -26431,12 +27656,12 @@ function badgeSvg(rate) {
 }
 function runBadge(io, opts) {
   if (opts.help) {
-    USAGE5.forEach(io.out);
+    USAGE6.forEach(io.out);
     return 0;
   }
   if (opts.out === void 0) {
     io.err("corerig: badge needs --out <file>");
-    USAGE5.forEach(io.err);
+    USAGE6.forEach(io.err);
     return 1;
   }
   let rate = null;
@@ -26454,7 +27679,7 @@ function runBadge(io, opts) {
     rate = checked === 0 ? "false-done: none yet" : `false-done ${r.failed} of ${checked}`;
   }
   try {
-    writeFileSync7(opts.out, badgeSvg(rate));
+    writeFileSync9(opts.out, badgeSvg(rate));
   } catch {
     io.err(`corerig: cannot write --out ${opts.shown ?? opts.out}`);
     return 1;
@@ -26464,24 +27689,39 @@ function runBadge(io, opts) {
 }
 
 // src/prevalidate/tally.ts
-import { appendFileSync, readFileSync as readFileSync10, writeFileSync as writeFileSync8 } from "node:fs";
-import { resolve as resolve9 } from "node:path";
+import { appendFileSync, readFileSync as readFileSync11, writeFileSync as writeFileSync10 } from "node:fs";
+import { resolve as resolve11 } from "node:path";
 var EXIT2 = { ok: 0, usage: 1 };
 var FULL_OID2 = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
-var USAGE6 = [
+var USAGE7 = [
   "usage: corerig tally --comment <file> --head <commit> --pr <n> --now <time> --comments <file>",
-  "                     [--event <file>] [--pulls <file> --details-url <url>] [--summary <file>] [--off]",
+  "                     [--event <file>] [--pulls <file> --details-url <url>] [--summary <file>] [--proof <file>] [--off]",
   "  Keeps this verdict in the comment's hidden history and adds the repo tally line under it (METRICS 6i).",
-  "  --comments and --pulls are JSON Lines from GitHub (issue comments, closed pull requests). --off hides the line."
+  "  --comments and --pulls are JSON Lines from GitHub (issue comments, closed pull requests). --off hides the line.",
+  "  --proof is the proof record of --head: kept as a hidden line, counted in Details (when the tests were written)."
 ];
 var MARK = "<!-- CoreRig verdict -->";
 var TIME2 = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
 var ENTRY = /^<!-- lyam-entry v1 ([0-9a-f]{40}|[0-9a-f]{64}) (verified|failed|flagged|unverified) (wip|ready) (\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z) -->$/;
+var RULE = /^<!-- lyam-rule v1 ([0-9a-f]{40}|[0-9a-f]{64}) (tests|tamper|weakened-test|scope-creep|other) -->$/;
+var CLASSES = ["same-pr", "pre-written", "no-new-tests", "no-code", "unjudged"];
+var OLD_CODES = ["old-pass", "old-fail", "old-unjudged", "old-skipped"];
+var PROOF = /^<!-- lyam-proof v1 ([0-9a-f]{40}|[0-9a-f]{64}) (same-pr|pre-written|no-new-tests|no-code|unjudged) (old-pass|old-fail|old-unjudged|old-skipped) -->$/;
+var LOGIN = /^[A-Za-z0-9-]{1,39}(\[bot\])?$/;
 var WEEK = 7 * 24 * 3600 * 1e3;
 var KEEP = 200;
 var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+var RULES2 = [
+  { id: "tests", label: "Tests pass", action: "Have the agent run the tests before it says done, or make the order smaller" },
+  { id: "weakened-test", label: "Tests are not weakened", action: "Lock the tests the order depends on" },
+  { id: "tamper", label: "The check itself is not changed", action: "Keep lyam's files out of the agent's reach" },
+  { id: "scope-creep", label: "Stays inside its task (only when the order lists paths)", action: "List the allowed paths in the order, or split the task" },
+  { id: "other", label: "Other", action: "Read those pull requests first", optional: true }
+];
 var isObject8 = (x) => typeof x === "object" && x !== null && !Array.isArray(x);
 var line = (e) => `<!-- lyam-entry v1 ${e.head} ${e.state} ${e.wip ? "wip" : "ready"} ${e.at} -->`;
+var ruleLine = (head, rule) => `<!-- lyam-rule v1 ${head} ${rule} -->`;
+var proofLine = (head, p) => `<!-- lyam-proof v1 ${head} ${p.cls} ${p.old} -->`;
 var day = (iso) => `${Number(iso.slice(8, 10))} ${MONTHS[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`;
 function entriesOf(body) {
   const out = [];
@@ -26491,14 +27731,76 @@ function entriesOf(body) {
   }
   return out;
 }
-function stateOf(lines) {
+function rulesOf(body) {
+  const out = [];
+  for (const l of body.split("\n")) {
+    const m = RULE.exec(l);
+    if (m) out.push([m[1], m[2]]);
+  }
+  return out;
+}
+function proofsOf(body) {
+  const out = [];
+  for (const l of body.split("\n")) {
+    const m = PROOF.exec(l);
+    if (m) out.push([m[1], { cls: m[2], old: m[3] }]);
+  }
+  return out;
+}
+function readProof(text2, head) {
+  let x;
+  try {
+    x = JSON.parse(text2);
+  } catch {
+    return "not JSON";
+  }
+  if (!isObject8(x) || x.kind !== "corerig.proof" || x.version !== 1) return "not a proof v1 record";
+  if (x.head !== head) return "its head is not --head";
+  if (!CLASSES.includes(x.class)) return "unknown class";
+  if (!OLD_CODES.includes(x.oldCode)) return "unknown oldCode";
+  return { cls: x.class, old: x.oldCode };
+}
+function whenLines(byPr, proofsByPr, pulls) {
+  let a = 0, p = 0, z = 0, o = 0;
+  const done = /* @__PURE__ */ new Set();
+  for (const pr of pulls) {
+    if (pr.mergedAt === null || done.has(pr.number)) continue;
+    done.add(pr.number);
+    const at2 = Date.parse(pr.mergedAt);
+    const es = (byPr.get(pr.number) ?? []).filter((e) => Date.parse(e.at) <= at2);
+    const last = es[es.length - 1];
+    if (!last || last.state !== "verified") continue;
+    const proof = proofsByPr.get(pr.number)?.get(last.head);
+    if (proof?.cls === "same-pr") a++, proof.old === "old-pass" && o++;
+    else if (proof?.cls === "pre-written") p++;
+    else if (proof?.cls === "no-new-tests") z++;
+  }
+  const n = a + p + z;
+  if (n === 0) return ["### When the tests were written", "No merged pull request with a proof record yet."];
+  const parts = [
+    a > 0 ? `${a} added their tests in the same pull request` : null,
+    p > 0 ? `${p} used tests written before it` : null,
+    z > 0 ? `${z} added no tests` : null
+  ].filter((x) => x !== null);
+  return [
+    "### When the tests were written",
+    `Of ${n} merged pull requests that changed code and were Verified done at merge: ${parts.join(", ")}.`,
+    "Tests added in the same pull request as the code can be made to fit it. To prove it, write and lock the tests first, in an earlier pull request.",
+    ...o > 0 ? [`${o} of those ${a}: the new tests also pass on the code as it was before (expected for a pure refactor). Ask for a test that fails without the change.`] : []
+  ];
+}
+function verdictOf(lines) {
   if (lines[0] !== MARK) return null;
   const h = lines[1] ?? "";
-  if (h.startsWith("🟢 **Verified done**")) return "verified";
-  if (h.startsWith("⚪ **Unverified**")) return "unverified";
+  if (h.startsWith("🟢 **Verified done**")) return { state: "verified", rule: null };
+  if (h.startsWith("⚪ **Unverified**")) return { state: "unverified", rule: null };
   if (!h.startsWith("🔴 **Not done**: ")) return null;
   const why = h.slice("🔴 **Not done**: ".length);
-  return /^(\d+ tests fail\.|1 test fails\.|the test command failed)/.test(why) ? "failed" : "flagged";
+  if (/^(\d+ tests fail\.|1 test fails\.|the test command failed)/.test(why)) return { state: "failed", rule: "tests" };
+  if (why.startsWith("the change weakens the check itself")) return { state: "flagged", rule: "tamper" };
+  if (why.startsWith("tests were weakened")) return { state: "flagged", rule: "weakened-test" };
+  if (why.startsWith("the change goes outside its task")) return { state: "flagged", rule: "scope-creep" };
+  return { state: "flagged", rule: "other" };
 }
 function jsonLines(text2, check2) {
   const lines = text2.split("\n");
@@ -26524,7 +27826,14 @@ function asPull(x) {
   const sha = x.merge_commit_sha;
   if (sha !== void 0 && sha !== null && typeof sha !== "string") return null;
   if (x.body !== void 0 && x.body !== null && typeof x.body !== "string") return null;
-  return { number: x.number, mergedAt: x.merged_at, sha: sha ?? null, body: x.body ?? "" };
+  if (x.user !== void 0 && x.user !== null && typeof x.user !== "string") return null;
+  return {
+    number: x.number,
+    mergedAt: x.merged_at,
+    sha: sha ?? null,
+    body: x.body ?? "",
+    user: x.user ?? null
+  };
 }
 var notReady = (ev) => isObject8(ev.pull_request) && ev.pull_request.draft === true;
 function count3(byPr, pulls) {
@@ -26555,8 +27864,98 @@ function count3(byPr, pulls) {
   }
   return c;
 }
+function cutLines(byPr, rulesByPr, pulls, c) {
+  const verified = new Set(c.verified);
+  const caught = new Set(c.caught.map((k2) => k2.n));
+  const notJudged = new Set(c.notJudged);
+  const red = new Set(c.red);
+  const missed = new Set(c.missed.map((k2) => k2.n));
+  const ruleBroken = /* @__PURE__ */ new Map();
+  const ruleAtMerge = /* @__PURE__ */ new Map();
+  const accounts = /* @__PURE__ */ new Map();
+  const merged = pulls.filter((p) => p.mergedAt !== null).sort((a, b) => a.number - b.number);
+  const done = /* @__PURE__ */ new Set();
+  let k = 0;
+  for (const p of merged) {
+    if (done.has(p.number)) continue;
+    done.add(p.number);
+    const at2 = Date.parse(p.mergedAt);
+    const es = (byPr.get(p.number) ?? []).filter((e) => Date.parse(e.at) <= at2);
+    if (es.length === 0) continue;
+    k++;
+    const rm = rulesByPr.get(p.number);
+    if (rm) {
+      const brokenHere = /* @__PURE__ */ new Set();
+      for (const e of es) {
+        if ((e.state === "failed" || e.state === "flagged") && !e.wip) {
+          const r = rm.get(e.head);
+          if (r !== void 0) brokenHere.add(r);
+        }
+      }
+      for (const r of brokenHere) ruleBroken.set(r, (ruleBroken.get(r) ?? 0) + 1);
+      const last = es[es.length - 1];
+      if (last.state === "failed" || last.state === "flagged") {
+        const r = rm.get(last.head);
+        if (r !== void 0) ruleAtMerge.set(r, (ruleAtMerge.get(r) ?? 0) + 1);
+      }
+    }
+    const login = typeof p.user === "string" && LOGIN.test(p.user) ? p.user : null;
+    const key = login === null ? "" : login;
+    let a = accounts.get(key);
+    if (!a) {
+      a = { login, verified: 0, caught: 0, notJudged: 0, missed: 0, red: 0, firstAt: at2, lastAt: at2 };
+      accounts.set(key, a);
+    } else {
+      if (at2 < a.firstAt) a.firstAt = at2;
+      if (at2 > a.lastAt) a.lastAt = at2;
+    }
+    if (verified.has(p.number)) a.verified++;
+    else if (caught.has(p.number)) a.caught++;
+    else if (notJudged.has(p.number)) a.notJudged++;
+    else if (red.has(p.number)) a.red++;
+    if (missed.has(p.number)) a.missed++;
+  }
+  if (k === 0) return ["No merged pull requests checked yet."];
+  const ruleRows = [];
+  for (const spec of RULES2) {
+    const b = ruleBroken.get(spec.id) ?? 0;
+    const m = ruleAtMerge.get(spec.id) ?? 0;
+    if (spec.optional && b === 0) continue;
+    ruleRows.push(`| ${spec.label} | ${b} | ${m} | ${spec.action} |`);
+  }
+  const accRows = [...accounts.values()].sort((a, b) => {
+    const diff = b.verified + b.caught + b.notJudged + b.red - (a.verified + a.caught + a.notJudged + a.red);
+    if (diff !== 0) return diff;
+    if (a.login === null && b.login === null) return 0;
+    if (a.login === null) return 1;
+    if (b.login === null) return -1;
+    return a.login < b.login ? -1 : a.login > b.login ? 1 : 0;
+  }).map((a) => {
+    const checked = a.verified + a.caught + a.notJudged;
+    const who = a.login === null ? "unknown" : `\`${a.login}\``;
+    const first = day(new Date(a.firstAt).toISOString());
+    const last = day(new Date(a.lastAt).toISOString());
+    return `| ${who} | ${checked} | ${a.verified} | ${a.caught} | ${a.notJudged} | ${a.missed} | ${a.red} | ${first} | ${last} |`;
+  });
+  return [
+    "### By rule",
+    `Of ${k} merged pull requests lyam checked. Broken: on at least one commit offered as done. At merge: still broken when merged.`,
+    "",
+    "| Rule | Broken | At merge | When it keeps breaking |",
+    "|---|---|---|---|",
+    ...ruleRows,
+    "",
+    "### By who opened the pull request",
+    "The GitHub account that opened each merged pull request. Counts only: the work may differ between accounts, so this never says why.",
+    "",
+    "| Opened by | Checked | Verified | Caught | Not judged | Missed | Merged while Not done | First merge | Last merge |",
+    "|---|---|---|---|---|---|---|---|---|",
+    ...accRows,
+    "If one account is caught, missed or merged while Not done more often than the others: change that agent's setup or give it smaller orders."
+  ];
+}
 function tallyCli(args, io, cwd) {
-  const VALUES = ["comment", "head", "pr", "now", "comments", "pulls", "details-url", "summary", "event"];
+  const VALUES = ["comment", "head", "pr", "now", "comments", "pulls", "details-url", "summary", "event", "proof"];
   const BOOLS = ["off", "help"];
   const v = /* @__PURE__ */ new Map();
   const b = /* @__PURE__ */ new Set();
@@ -26567,7 +27966,7 @@ function tallyCli(args, io, cwd) {
     else if (VALUES.includes(name) && i + 1 < args.length && !v.has(name)) v.set(name, args[++i]);
     else {
       io.err(`corerig: tally: unexpected ${a}`);
-      USAGE6.forEach(io.err);
+      USAGE7.forEach(io.err);
       return EXIT2.usage;
     }
   }
@@ -26581,16 +27980,17 @@ function tallyCli(args, io, cwd) {
     detailsUrl: v.get("details-url"),
     summary: v.get("summary"),
     event: v.get("event"),
+    proof: v.get("proof"),
     off: b.has("off"),
     help: b.has("help")
   });
 }
 function runTally(io, cwd, o) {
   if (o.help) {
-    USAGE6.forEach(io.out);
+    USAGE7.forEach(io.out);
     return EXIT2.ok;
   }
-  const usage = (why) => (io.err(`corerig: tally: ${why}`), USAGE6.forEach(io.err), EXIT2.usage);
+  const usage = (why) => (io.err(`corerig: tally: ${why}`), USAGE7.forEach(io.err), EXIT2.usage);
   if (!o.comment) return usage("--comment <file> is required");
   if (o.head === void 0 || !FULL_OID2.test(o.head)) return usage("--head must be a full commit id (40 or 64 lowercase hex)");
   if (o.pr === void 0 || !/^[1-9][0-9]{0,9}$/.test(o.pr)) return usage("--pr must be a positive integer");
@@ -26599,7 +27999,7 @@ function runTally(io, cwd, o) {
   if (o.pulls !== void 0 && (o.detailsUrl === void 0 || !/^https:\/\/\S+$/.test(o.detailsUrl))) return usage("--pulls needs --details-url https://...");
   const read = (flag, p) => {
     try {
-      return readFileSync10(resolve9(cwd, p), "utf8");
+      return readFileSync11(resolve11(cwd, p), "utf8");
     } catch {
       io.err(`corerig: cannot read --${flag} ${p}`);
       return null;
@@ -26631,22 +28031,67 @@ function runTally(io, cwd, o) {
     if (!isObject8(ev)) return io.err(`corerig: --event ${o.event} is not a JSON object`), EXIT2.usage;
     wip = notReady(ev);
   }
+  let proof = null;
+  if (o.proof !== void 0) {
+    let why;
+    try {
+      const r = readProof(readFileSync11(resolve11(cwd, o.proof), "utf8"), o.head);
+      if (typeof r === "string") why = r;
+      else proof = r, why = "";
+    } catch {
+      why = `cannot read ${o.proof}`;
+    }
+    if (proof === null) io.err(`corerig: tally: --proof ignored: ${why}`);
+  }
   const pr = Number(o.pr);
+  const proofsByPr = /* @__PURE__ */ new Map();
   const byPr = /* @__PURE__ */ new Map();
+  const rulesByPr = /* @__PURE__ */ new Map();
   for (const c of comments) {
     const m = /\/issues\/([0-9]+)$/.exec(c.url);
     if (!m) continue;
     const n = Number(m[1]);
     byPr.set(n, [...byPr.get(n) ?? [], ...entriesOf(c.body)]);
+    const ps = proofsOf(c.body);
+    if (ps.length > 0) {
+      let pm = proofsByPr.get(n);
+      if (!pm) proofsByPr.set(n, pm = /* @__PURE__ */ new Map());
+      for (const [h, p] of ps) pm.set(h, p);
+    }
+    const rs = rulesOf(c.body);
+    if (rs.length > 0) {
+      let rm = rulesByPr.get(n);
+      if (!rm) rulesByPr.set(n, rm = /* @__PURE__ */ new Map());
+      for (const [h, r] of rs) rm.set(h, r);
+    }
   }
   const lines = text2.endsWith("\n") ? text2.slice(0, -1).split("\n") : text2.split("\n");
-  const state = stateOf(lines);
+  const verdict = verdictOf(lines);
   let mine = byPr.get(pr) ?? [];
-  if (state !== null) mine = [...mine.filter((e) => e.head !== o.head), { head: o.head, state, wip, at: o.now }];
+  const myRules = new Map(rulesByPr.get(pr));
+  const myProofs = new Map(proofsByPr.get(pr));
+  if (verdict !== null && proof !== null) myProofs.set(o.head, proof);
+  if (verdict !== null) {
+    mine = [...mine.filter((e) => e.head !== o.head), { head: o.head, state: verdict.state, wip, at: o.now }];
+    if (verdict.rule !== null) myRules.set(o.head, verdict.rule);
+    else myRules.delete(o.head);
+  }
   const seen = /* @__PURE__ */ new Map();
   for (const e of mine) seen.delete(e.head), seen.set(e.head, e);
   mine = [...seen.values()].map((e, i) => ({ e, i })).sort((a, b) => Date.parse(a.e.at) - Date.parse(b.e.at) || a.i - b.i).map((x) => x.e).slice(-KEEP);
+  const keptRules = /* @__PURE__ */ new Map();
+  for (const e of mine) {
+    const r = myRules.get(e.head);
+    if (r !== void 0) keptRules.set(e.head, r);
+  }
+  const keptProofs = /* @__PURE__ */ new Map();
+  for (const e of mine) {
+    const p = myProofs.get(e.head);
+    if (p !== void 0) keptProofs.set(e.head, p);
+  }
   byPr.set(pr, mine);
+  rulesByPr.set(pr, keptRules);
+  proofsByPr.set(pr, keptProofs);
   for (const [n, es] of byPr) if (n !== pr) byPr.set(n, [...es].sort((a, b) => Date.parse(a.at) - Date.parse(b.at)));
   const out = [...lines];
   if (pulls !== null && !o.off) {
@@ -26670,10 +28115,14 @@ function runTally(io, cwd, o) {
         "",
         `Merged while lyam said Not done: ${c.red.length}`,
         ...c.missed.length === 0 ? ["Missed: none seen."] : c.missed.map((k) => `Missed: #${k.n}, reverted by #${k.by}`),
+        "",
+        ...cutLines(byPr, rulesByPr, pulls, c),
+        "",
+        ...whenLines(byPr, proofsByPr, pulls),
         ""
       ];
       try {
-        appendFileSync(resolve9(cwd, o.summary), `${details.join("\n")}
+        appendFileSync(resolve11(cwd, o.summary), `${details.join("\n")}
 `);
       } catch {
         io.err(`corerig: cannot write --summary ${o.summary}`);
@@ -26681,8 +28130,10 @@ function runTally(io, cwd, o) {
     }
   }
   out.push(...mine.map(line));
+  for (const [h, r] of keptRules) out.push(ruleLine(h, r));
+  for (const [h, p] of keptProofs) out.push(proofLine(h, p));
   try {
-    writeFileSync8(resolve9(cwd, o.comment), `${out.join("\n")}
+    writeFileSync10(resolve11(cwd, o.comment), `${out.join("\n")}
 `);
   } catch {
     io.err(`corerig: cannot write --comment ${o.comment}`);
@@ -26691,9 +28142,1195 @@ function runTally(io, cwd, o) {
   return EXIT2.ok;
 }
 
+// src/prevalidate/erosion.ts
+import { appendFileSync as appendFileSync2, readFileSync as readFileSync12 } from "node:fs";
+import { resolve as resolve12 } from "node:path";
+
+// src/prevalidate/named-tests.ts
+var MAX_FILE_BYTES = 1048576;
+var MAX_FILES = 5e3;
+var MAX_TOTAL_BYTES = 52428800;
+var SKIP_SEGMENTS = /* @__PURE__ */ new Set(["node_modules", "vendor", "fixtures", "__fixtures__", "testdata", "dist"]);
+var JS_EXT = /\.(?:[cm]?[jt]s|[jt]sx)$/;
+var PY_TEST_FILE2 = /(?:^|\/)(?:test_[^/]*|[^/]*_test)\.py$/;
+var hasSkippedSegment = (path) => path.split("/").some((seg) => SKIP_SEGMENTS.has(seg));
+var matchesLang = (path, lang) => lang === "js" ? JS_EXT.test(path) : PY_TEST_FILE2.test(path);
+async function namedTests(git2, commit3, lang) {
+  if (!git2.lsTreeSized || !git2.blobs) throw new Error("namedTests needs a GitPort with lsTreeSized and blobs");
+  const treeOid = await git2.treeOfCommit(commit3);
+  const entries = await git2.lsTreeSized(treeOid);
+  let oversized = 0;
+  let totalFiles = 0;
+  let totalBytes = 0;
+  const readable = [];
+  for (const e of entries) {
+    if (e.type !== "blob" || e.mode !== "100644" && e.mode !== "100755") continue;
+    if (isSnapshotPath(e.path) || hasSkippedSegment(e.path) || !isTestPath(e.path)) continue;
+    if (!matchesLang(e.path, lang)) continue;
+    totalFiles += 1;
+    if (e.size === null || e.size > MAX_FILE_BYTES) {
+      oversized += 1;
+      continue;
+    }
+    totalBytes += e.size;
+    readable.push(e);
+  }
+  if (totalFiles > MAX_FILES || totalBytes > MAX_TOTAL_BYTES) {
+    return { ids: [], dynamic: 0, focused: 0, oversized, truncated: true };
+  }
+  if (readable.length === 0) {
+    return { ids: [], dynamic: 0, focused: 0, oversized, truncated: false };
+  }
+  const contentByOid = await git2.blobs(readable.map((e) => e.oid));
+  const decoder3 = new TextDecoder("utf-8");
+  const ids = [];
+  let dynamic = 0;
+  let focused = 0;
+  for (const e of readable) {
+    const raw = contentByOid.get(e.oid);
+    if (raw === void 0) throw new Error("git.missing-blob");
+    const source = decoder3.decode(raw);
+    if (lang === "py") {
+      const parsed2 = pyTestNamesStrict(source);
+      dynamic += parsed2.dynamic;
+      for (const namePath of parsed2.names) ids.push(JSON.stringify([e.path, ...namePath]));
+      continue;
+    }
+    const parsed = testNamesStrict(source);
+    if (parsed.focused) {
+      focused += 1;
+      continue;
+    }
+    dynamic += parsed.dynamic;
+    for (const namePath of parsed.names) ids.push(JSON.stringify([e.path, ...namePath]));
+  }
+  ids.sort(byteCompare);
+  return { ids, dynamic, focused, oversized, truncated: false };
+}
+
+// src/prevalidate/earlier-tests.ts
+var VERDICT_MARK = "<!-- CoreRig verdict -->";
+var BOT_LOGIN = "github-actions[bot]";
+var VERIFIED_HEADLINE = "🟢 **Verified done**";
+var CAVEAT_LINE = "Names are not proof: a moved or emptied test keeps its name, and a test moved to a path the runner skips looks kept.";
+var MAX_MERGED_PULLS = 20;
+var DELETES_LINE = /^DELETES: (\S+) - (\S.*)$/;
+var LYAM_ENTRY = /^<!-- lyam-entry v1 (\S+) (\S+) (\S+) (\S+) -->$/;
+var ISO_TIME = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?(Z|([+-])(\d{2}):?(\d{2}))$/;
+var OID6 = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
+var uncompared = (status, line2) => ({
+  status,
+  thisPr: null,
+  since: null,
+  lines: [line2]
+});
+function languagesFor(command) {
+  const cmd = command.trim();
+  if (cmd === "npm test") return ["js"];
+  if (cmd === "python3 -m pytest") return ["py"];
+  if (cmd === "npm test && python3 -m pytest" || cmd === "python3 -m pytest && npm test") return ["js", "py"];
+  return null;
+}
+function parseIsoMs(iso) {
+  const m = ISO_TIME.exec(iso);
+  if (!m) return null;
+  const year = Number(m[1]);
+  const month = Number(m[2]);
+  const day2 = Number(m[3]);
+  const hour = Number(m[4]);
+  const minute = Number(m[5]);
+  const second = Number(m[6]);
+  if (month < 1 || month > 12 || day2 < 1 || day2 > 31 || hour > 23 || minute > 59 || second > 59) return null;
+  const leap = year % 4 === 0 && year % 100 !== 0 || year % 400 === 0;
+  const daysInMonth = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  if (day2 > daysInMonth[month - 1]) return null;
+  const frac = m[7] !== void 0 ? Number(m[7].slice(0, 3).padEnd(3, "0")) : 0;
+  let offsetMin = 0;
+  if (m[8] !== "Z") {
+    const oh = Number(m[10]);
+    const om = Number(m[11]);
+    if (oh > 23 || om > 59) return null;
+    offsetMin = (m[9] === "+" ? 1 : -1) * (oh * 60 + om);
+  }
+  const y = month <= 2 ? year - 1 : year;
+  const era = Math.floor(y / 400);
+  const yoe = y - era * 400;
+  const doy = Math.floor((153 * (month + (month > 2 ? -3 : 9)) + 2) / 5) + day2 - 1;
+  const doe = yoe * 365 + Math.floor(yoe / 4) - Math.floor(yoe / 100) + doy;
+  const days = era * 146097 + doe - 719468;
+  return (((days * 24 + hour) * 60 + minute - offsetMin) * 60 + second) * 1e3 + frac;
+}
+function splitId(id) {
+  const parts = JSON.parse(id);
+  return { path: parts[0] ?? "", nameKey: JSON.stringify(parts.slice(1)) };
+}
+function compareIds(baseIds, headIds) {
+  const headById = /* @__PURE__ */ new Map();
+  for (const id of headIds) headById.set(id, (headById.get(id) ?? 0) + 1);
+  let kept = 0;
+  const unmatchedBase = [];
+  for (const id of baseIds) {
+    const avail = headById.get(id) ?? 0;
+    if (avail > 0) {
+      headById.set(id, avail - 1);
+      kept += 1;
+    } else {
+      unmatchedBase.push(id);
+    }
+  }
+  const unusedHeadByName = /* @__PURE__ */ new Map();
+  for (const [id, count4] of headById) {
+    if (count4 <= 0) continue;
+    const { nameKey } = splitId(id);
+    unusedHeadByName.set(nameKey, (unusedHeadByName.get(nameKey) ?? 0) + count4);
+  }
+  let moved = 0;
+  const goneIds = [];
+  for (const id of unmatchedBase) {
+    const { nameKey } = splitId(id);
+    const avail = unusedHeadByName.get(nameKey) ?? 0;
+    if (avail > 0) {
+      unusedHeadByName.set(nameKey, avail - 1);
+      moved += 1;
+    } else {
+      goneIds.push(id);
+    }
+  }
+  goneIds.sort(byteCompare);
+  return { kept, moved, gone: goneIds.length, goneIds };
+}
+function parseDeclaredDeletes(prBody) {
+  const paths2 = /* @__PURE__ */ new Set();
+  for (const raw of prBody.split(/\r?\n/)) {
+    const m = DELETES_LINE.exec(raw);
+    if (m) paths2.add(m[1]);
+  }
+  return paths2;
+}
+function lastLyamCommentFor(comments, prNumber) {
+  const suffix = `/issues/${prNumber}`;
+  let last = null;
+  for (const c of comments) {
+    if (c.user === null || c.user.login !== BOT_LOGIN) continue;
+    if (!c.issue_url.endsWith(suffix)) continue;
+    if (c.body.split(/\r?\n/, 1)[0] !== VERDICT_MARK) continue;
+    last = c;
+  }
+  return last;
+}
+function isVerifiedCommentForPull(comment, headSha, mergedMs) {
+  const lines = comment.body.split(/\r?\n/);
+  if (lines[0] !== VERDICT_MARK) return false;
+  const headline = lines.slice(1).find((l) => l.trim() !== "") ?? "";
+  if (!headline.startsWith(VERIFIED_HEADLINE)) return false;
+  let lastEntry = null;
+  for (const raw of lines) {
+    const m = LYAM_ENTRY.exec(raw.trim());
+    if (!m) continue;
+    const entryMs = parseIsoMs(m[4]);
+    if (entryMs === null || entryMs > mergedMs) continue;
+    lastEntry = { head: m[1], state: m[2], mode: m[3] };
+  }
+  if (lastEntry === null) return false;
+  return lastEntry.state === "verified" && (lastEntry.mode === "ready" || lastEntry.mode === "wip") && lastEntry.head === headSha;
+}
+async function findBaseline(git2, mb, pulls, comments) {
+  const merged = [];
+  for (const pull of pulls) {
+    if (pull.merged_at === null) continue;
+    const mergedMs = parseIsoMs(pull.merged_at);
+    if (mergedMs === null) continue;
+    merged.push({ pull, mergedMs });
+  }
+  merged.sort((a, b) => b.mergedMs - a.mergedMs || b.pull.number - a.pull.number);
+  for (const { pull, mergedMs } of merged.slice(0, MAX_MERGED_PULLS)) {
+    const mergeCommitSha = pull.merge_commit_sha;
+    if (mergeCommitSha === null || !OID6.test(mergeCommitSha)) continue;
+    const comment = lastLyamCommentFor(comments, pull.number);
+    if (comment === null) continue;
+    if (!isVerifiedCommentForPull(comment, pull.head.sha, mergedMs)) continue;
+    if (await git2.catType(mergeCommitSha) !== "commit") continue;
+    if (await git2.isAncestor(mergeCommitSha, mb)) {
+      return { pr: pull.number, mergeCommitSha };
+    }
+  }
+  return null;
+}
+var plural = (n) => n === 1 ? "named test" : "named tests";
+function formatLines(thisPr, since) {
+  const prSummary = `This pull request: ${thisPr.kept} ${plural(thisPr.kept)} kept, ${thisPr.moved} moved, ${thisPr.gone} gone`;
+  const prLine = thisPr.gone > 0 ? `${prSummary} (${thisPr.onPurpose} on purpose, ${thisPr.declared} declared in the PR text, ${thisPr.unexplained} unexplained).` : `${prSummary}.`;
+  const sinceLine = since !== null ? `Since the last verified merge (#${since.pr}): ${since.gone} ${plural(since.gone)} gone.` : "Since the last verified merge: no verified merge to compare with.";
+  return [prLine, sinceLine, CAVEAT_LINE];
+}
+async function earlierTests(git2, input) {
+  const rec = input.tests;
+  if (rec === null || rec.head !== input.head) {
+    return uncompared("not-checked", "Earlier tests: could not be checked.");
+  }
+  if (rec.result === "FAILED") {
+    return uncompared("tests-not-passed", "Earlier tests: not compared: the tests did not pass.");
+  }
+  if (rec.result !== "PASSED") {
+    return uncompared("not-checked", "Earlier tests: could not be checked.");
+  }
+  const langs = languagesFor(rec.command);
+  if (langs === null) {
+    return uncompared("not-checked", "Earlier tests: could not be checked.");
+  }
+  if (!git2.mergeBase || !git2.isAncestor) {
+    throw new Error("earlierTests needs a GitPort with mergeBase and isAncestor");
+  }
+  const mb = await git2.mergeBase(input.base, input.head);
+  const cache3 = /* @__PURE__ */ new Map();
+  const readCommit = async (commit3) => {
+    const hit = cache3.get(commit3);
+    if (hit !== void 0) return hit;
+    const ids = [];
+    for (const lang of langs) {
+      const res = await namedTests(git2, commit3, lang);
+      if (res.truncated) {
+        const out2 = { ids: [], truncated: true };
+        cache3.set(commit3, out2);
+        return out2;
+      }
+      ids.push(...res.ids);
+    }
+    if (langs.length > 1) ids.sort(byteCompare);
+    const out = { ids, truncated: false };
+    cache3.set(commit3, out);
+    return out;
+  };
+  const mbRead = await readCommit(mb);
+  if (mbRead.truncated) return uncompared("too-many", "Earlier tests: too many test files to compare.");
+  const headRead = await readCommit(input.head);
+  if (headRead.truncated) return uncompared("too-many", "Earlier tests: too many test files to compare.");
+  const prMatch = compareIds(mbRead.ids, headRead.ids);
+  const onPurposeSet = new Set(input.onPurpose);
+  const declaredDeletes2 = parseDeclaredDeletes(input.prBody);
+  const deletedWhole = prMatch.goneIds.length > 0 && declaredDeletes2.size > 0 ? new Set((await git2.diffTreeRaw(mb, input.head)).filter((e) => e.status === "D").map((e) => e.path)) : /* @__PURE__ */ new Set();
+  let onPurpose2 = 0;
+  let declared = 0;
+  let unexplained = 0;
+  for (const id of prMatch.goneIds) {
+    const { path } = splitId(id);
+    if (onPurposeSet.has(path)) onPurpose2 += 1;
+    else if (deletedWhole.has(path) && declaredDeletes2.has(path)) declared += 1;
+    else unexplained += 1;
+  }
+  const thisPr = {
+    kept: prMatch.kept,
+    moved: prMatch.moved,
+    gone: prMatch.gone,
+    onPurpose: onPurpose2,
+    declared,
+    unexplained,
+    goneIds: prMatch.goneIds
+  };
+  const baseline = await findBaseline(git2, mb, input.pulls, input.comments);
+  let since = null;
+  if (baseline !== null) {
+    const baseRead = await readCommit(baseline.mergeCommitSha);
+    if (baseRead.truncated) return uncompared("too-many", "Earlier tests: too many test files to compare.");
+    const sinceMatch = compareIds(baseRead.ids, mbRead.ids);
+    since = { pr: baseline.pr, gone: sinceMatch.gone, goneIds: sinceMatch.goneIds };
+  }
+  return {
+    status: "compared",
+    thisPr,
+    since,
+    lines: formatLines(thisPr, since)
+  };
+}
+
+// src/prevalidate/growth.ts
+var MAX_FILE_BYTES2 = 524288;
+var MAX_CODE_FILES = 2e4;
+var MAX_TOTAL_BYTES2 = 209715200;
+var WINDOW_LINES = 8;
+var TOO_LARGE = { biggest: null, grew: null, copiedSpans: 0, tooLarge: true };
+var EMPTY = { biggest: null, grew: null, copiedSpans: 0, tooLarge: false };
+var CODE_EXT = /\.(?:js|jsx|ts|tsx|mjs|cjs|mts|cts|py|go|rs|java|kt|rb|php|cs|c|h|cc|cpp|hpp|swift)$/;
+var SKIP_SEGMENTS2 = /* @__PURE__ */ new Set([
+  "node_modules",
+  "vendor",
+  "dist",
+  "build",
+  "out",
+  "coverage",
+  ".next",
+  "__generated__"
+]);
+var MINIFIED = /\.min\.[^/]+$/;
+var FROM_IMPORT = /^from\s+\S+\s+import\b/;
+var EXPORT_BRACE = /^export\s+(?:type\s+)?\{/;
+var EXPORT_STAR = /^export\s+(?:type\s+)?\*/;
+var GO_IMPORT_PAREN = /^import\s*\(\s*$/;
+var CS_USING = /^using\s+(?:static\s+)?[A-Za-z_][\w.]*(?:\s*=\s*[A-Za-z_][\w.<>,\s]*)?\s*;$/;
+var REQUIRE_ASSIGN = /^(?:const|let|var)\s+(?:[A-Za-z_$][\w$]*|\{[^}]*\}|\[[^\]]*\])\s*=\s*require\s*\(/;
+var DESTRUCT_START = /^(?:const|let|var)\s*[\{\[]/;
+var DESTRUCT_REQUIRE = /[\}\]]\s*=\s*require\s*\(/;
+var HAS_FROM = /\bfrom\b/;
+var STARTS_FROM = /^from\b/;
+var decoder2 = new TextDecoder("utf-8");
+var toLf = (raw) => decoder2.decode(raw).replace(/\r\n/g, "\n");
+var squash2 = (line2) => line2.replace(/\s+/g, " ").trim();
+var isRegularBlob = (e) => e.type === "blob" && (e.mode === "100644" || e.mode === "100755");
+var isCodeCandidate = (e) => isRegularBlob(e) && CODE_EXT.test(e.path) && !isTestPath(e.path) && !e.path.split("/").some((seg) => SKIP_SEGMENTS2.has(seg)) && !MINIFIED.test(e.path);
+function countLines(lf) {
+  if (lf.length === 0) return 0;
+  let n = 0;
+  for (let i = 0; i < lf.length; i++) {
+    if (lf.charCodeAt(i) === 10) n++;
+  }
+  return lf.charCodeAt(lf.length - 1) === 10 ? n : n + 1;
+}
+function isGenerated(lf) {
+  let start = 0;
+  for (let line2 = 0; line2 < 5; line2++) {
+    const nl = lf.indexOf("\n", start);
+    const slice = nl < 0 ? lf.slice(start) : lf.slice(start, nl);
+    if (slice.includes("@generated") || slice.includes("DO NOT EDIT")) return true;
+    if (nl < 0) break;
+    start = nl + 1;
+  }
+  return false;
+}
+function bracketDelta(line2) {
+  let delta = 0;
+  for (let i = 0; i < line2.length; i++) {
+    const c = line2[i];
+    if (c === '"' || c === "'" || c === "`") {
+      for (i++; i < line2.length; i++) {
+        if (line2[i] === "\\") i++;
+        else if (line2[i] === c) break;
+      }
+      continue;
+    }
+    if (c === "(" || c === "{" || c === "[") delta++;
+    else if (c === ")" || c === "}" || c === "]") delta--;
+  }
+  return delta;
+}
+function endOfContinuation(rawLines, start, initialDepth) {
+  let depth = initialDepth;
+  let i = start;
+  while (depth > 0 && i + 1 < rawLines.length) {
+    i++;
+    depth += bracketDelta(rawLines[i]);
+  }
+  while (depth <= 0 && rawLines[i].trimEnd().endsWith("\\") && i + 1 < rawLines.length) {
+    i++;
+    depth += bracketDelta(rawLines[i]);
+    while (depth > 0 && i + 1 < rawLines.length) {
+      i++;
+      depth += bracketDelta(rawLines[i]);
+    }
+  }
+  return i;
+}
+function nextNonBlank(rawLines, after) {
+  for (let j = after + 1; j < rawLines.length; j++) {
+    if (squash2(rawLines[j]) !== "") return j;
+  }
+  return -1;
+}
+function normaliseLines(lf, py) {
+  const stripped = py ? pyStrip(lf) : stripComments(lf);
+  const rawLines = stripped.split("\n");
+  const out = [];
+  for (let i = 0; i < rawLines.length; i++) {
+    const raw = rawLines[i];
+    const norm = squash2(raw);
+    if (norm === "") continue;
+    if (norm.startsWith("import ") || GO_IMPORT_PAREN.test(norm) || FROM_IMPORT.test(norm) || norm.startsWith("package ") || norm.startsWith("use ") || CS_USING.test(norm) || REQUIRE_ASSIGN.test(norm)) {
+      const end = endOfContinuation(rawLines, i, bracketDelta(raw));
+      i = end;
+      if (norm.startsWith("import ")) {
+        const endNorm = squash2(rawLines[end]);
+        if (!HAS_FROM.test(endNorm) && !endNorm.endsWith(";")) {
+          const next = nextNonBlank(rawLines, end);
+          if (next >= 0 && STARTS_FROM.test(squash2(rawLines[next]))) i = next;
+        }
+      }
+      continue;
+    }
+    if (DESTRUCT_START.test(norm)) {
+      const d = bracketDelta(raw);
+      if (d > 0) {
+        const end = endOfContinuation(rawLines, i, d);
+        const endNorm = squash2(rawLines[end]);
+        if (DESTRUCT_REQUIRE.test(endNorm)) {
+          const reqPos = endNorm.indexOf("require");
+          const reqDelta = reqPos >= 0 ? bracketDelta(endNorm.slice(reqPos)) : 0;
+          i = reqDelta > 0 ? endOfContinuation(rawLines, end, reqDelta) : end;
+          continue;
+        }
+      }
+    }
+    if (EXPORT_BRACE.test(norm)) {
+      const end = endOfContinuation(rawLines, i, bracketDelta(raw));
+      const endNorm = squash2(rawLines[end]);
+      if (HAS_FROM.test(endNorm)) {
+        i = end;
+        continue;
+      }
+      if (!endNorm.endsWith(";")) {
+        const next = nextNonBlank(rawLines, end);
+        if (next >= 0 && STARTS_FROM.test(squash2(rawLines[next]))) {
+          i = next;
+          continue;
+        }
+      }
+    }
+    if (EXPORT_STAR.test(norm)) {
+      if (HAS_FROM.test(norm)) continue;
+      let j = i + 1;
+      while (j < rawLines.length) {
+        const jNorm = squash2(rawLines[j]);
+        if (HAS_FROM.test(jNorm)) {
+          i = j;
+          break;
+        }
+        if (jNorm.endsWith(";")) break;
+        j++;
+      }
+      if (i === j) continue;
+    }
+    out.push(norm);
+  }
+  return out;
+}
+function filterSized(entries) {
+  const out = [];
+  let totalBytes = 0;
+  for (const e of entries) {
+    if (!isCodeCandidate(e)) continue;
+    if (e.size === null || e.size > MAX_FILE_BYTES2) continue;
+    totalBytes += e.size;
+    out.push(e);
+    if (out.length > MAX_CODE_FILES || totalBytes > MAX_TOTAL_BYTES2) return null;
+  }
+  return out;
+}
+function filterByLoadedSize(entries, cache3) {
+  const out = [];
+  let totalBytes = 0;
+  for (const e of entries) {
+    const raw = cache3.get(e.oid);
+    if (raw === void 0) throw new Error("git.missing-blob");
+    if (raw.byteLength > MAX_FILE_BYTES2) continue;
+    totalBytes += raw.byteLength;
+    out.push(e);
+    if (out.length > MAX_CODE_FILES || totalBytes > MAX_TOTAL_BYTES2) return null;
+  }
+  return out;
+}
+async function fetchBlobs(git2, oids, cache3) {
+  const missing = [];
+  const seen = /* @__PURE__ */ new Set();
+  for (const oid of oids) {
+    if (cache3.has(oid) || seen.has(oid)) continue;
+    seen.add(oid);
+    missing.push(oid);
+  }
+  if (missing.length === 0) return;
+  if (git2.blobs) {
+    const fetched = await git2.blobs(missing);
+    for (const oid of missing) {
+      const data = fetched.get(oid);
+      if (data === void 0) throw new Error("git.missing-blob");
+      cache3.set(oid, data);
+    }
+  } else {
+    for (const oid of missing) {
+      cache3.set(oid, await git2.blob(oid));
+    }
+  }
+}
+async function growth(git2, base2, head) {
+  const [baseTree, headTree] = await Promise.all([git2.treeOfCommit(base2), git2.treeOfCommit(head)]);
+  const blobCache = /* @__PURE__ */ new Map();
+  let baseCode;
+  let headCode;
+  if (git2.lsTreeSized) {
+    const [baseAll, headAll] = await Promise.all([git2.lsTreeSized(baseTree), git2.lsTreeSized(headTree)]);
+    const b = filterSized(baseAll);
+    const h = filterSized(headAll);
+    if (b === null || h === null) return TOO_LARGE;
+    baseCode = b;
+    headCode = h;
+  } else {
+    const [baseAll, headAll] = await Promise.all([git2.lsTree(baseTree), git2.lsTree(headTree)]);
+    const bCand = baseAll.filter(isCodeCandidate);
+    const hCand = headAll.filter(isCodeCandidate);
+    if (bCand.length > MAX_CODE_FILES || hCand.length > MAX_CODE_FILES) return TOO_LARGE;
+    await fetchBlobs(git2, [...bCand.map((e) => e.oid), ...hCand.map((e) => e.oid)], blobCache);
+    const b = filterByLoadedSize(bCand, blobCache);
+    const h = filterByLoadedSize(hCand, blobCache);
+    if (b === null || h === null) return TOO_LARGE;
+    baseCode = b;
+    headCode = h;
+  }
+  const baseByPath = /* @__PURE__ */ new Map();
+  for (const e of baseCode) baseByPath.set(e.path, e);
+  const changedCandidates = [];
+  for (const e of headCode) {
+    const prev = baseByPath.get(e.path);
+    if (prev === void 0 || prev.oid !== e.oid || prev.mode !== e.mode) {
+      changedCandidates.push({ head: e, base: prev });
+    }
+  }
+  if (changedCandidates.length === 0) return EMPTY;
+  const pass1Oids = [];
+  for (const c of changedCandidates) {
+    pass1Oids.push(c.head.oid);
+    if (c.base !== void 0) pass1Oids.push(c.base.oid);
+  }
+  await fetchBlobs(git2, pass1Oids, blobCache);
+  const generatedByOid = /* @__PURE__ */ new Map();
+  const changedByKey = /* @__PURE__ */ new Map();
+  const targetHashes = /* @__PURE__ */ new Set();
+  const changedFiles = [];
+  let biggest = null;
+  let grew = null;
+  for (const { head: hEntry, base: bEntry } of changedCandidates) {
+    const headRaw = blobCache.get(hEntry.oid);
+    if (headRaw === void 0) throw new Error("git.missing-blob");
+    const headLf = toLf(headRaw);
+    let gen = generatedByOid.get(hEntry.oid);
+    if (gen === void 0) {
+      gen = isGenerated(headLf);
+      generatedByOid.set(hEntry.oid, gen);
+    }
+    if (gen) continue;
+    const after = countLines(headLf);
+    const before = bEntry === void 0 ? 0 : countLines(
+      toLf(
+        blobCache.get(bEntry.oid) ?? (() => {
+          throw new Error("git.missing-blob");
+        })()
+      )
+    );
+    if (biggest === null || after > biggest.after || after === biggest.after && byteCompare(hEntry.path, biggest.path) < 0) {
+      biggest = { path: hEntry.path, before, after };
+    }
+    const added = after - before;
+    if (added > 0 && (grew === null || added > grew.added || added === grew.added && byteCompare(hEntry.path, grew.path) < 0)) {
+      grew = { path: hEntry.path, added };
+    }
+    const py = hEntry.path.endsWith(".py");
+    const key = `${hEntry.oid}:${py ? "py" : "js"}`;
+    let parsed = changedByKey.get(key);
+    if (parsed === void 0) {
+      const normLines = normaliseLines(headLf, py);
+      const windowHashes = [];
+      const distinct = /* @__PURE__ */ new Set();
+      for (let i = 0; i <= normLines.length - WINDOW_LINES; i++) {
+        const h = sha256Hex(normLines.slice(i, i + WINDOW_LINES).join("\n"));
+        windowHashes.push(h);
+        distinct.add(h);
+        targetHashes.add(h);
+      }
+      parsed = { normLines, windowHashes, distinct };
+      changedByKey.set(key, parsed);
+    }
+    changedFiles.push({ normLines: parsed.normLines, windowHashes: parsed.windowHashes });
+  }
+  if (targetHashes.size === 0) {
+    return { biggest, grew, copiedSpans: 0, tooLarge: false };
+  }
+  const groups = /* @__PURE__ */ new Map();
+  const addGroup = (e, side) => {
+    const py = e.path.endsWith(".py");
+    const key = `${e.oid}:${py ? "py" : "js"}`;
+    let g = groups.get(key);
+    if (g === void 0) {
+      g = { oid: e.oid, py, basePaths: 0, headPaths: 0 };
+      groups.set(key, g);
+    }
+    if (side === "base") g.basePaths++;
+    else g.headPaths++;
+  };
+  for (const e of baseCode) addGroup(e, "base");
+  for (const e of headCode) addGroup(e, "head");
+  const pass2Oids = [];
+  for (const g of groups.values()) {
+    if (generatedByOid.get(g.oid) === true) continue;
+    if (!blobCache.has(g.oid)) pass2Oids.push(g.oid);
+  }
+  await fetchBlobs(git2, pass2Oids, blobCache);
+  const filesBase = /* @__PURE__ */ new Map();
+  const filesHead = /* @__PURE__ */ new Map();
+  for (const [key, g] of groups) {
+    if (generatedByOid.get(g.oid) === true) continue;
+    let distinct;
+    const cached = changedByKey.get(key);
+    if (cached !== void 0) {
+      distinct = cached.distinct;
+    } else {
+      const raw = blobCache.get(g.oid);
+      if (raw === void 0) throw new Error("git.missing-blob");
+      const lf = toLf(raw);
+      let gen = generatedByOid.get(g.oid);
+      if (gen === void 0) {
+        gen = isGenerated(lf);
+        generatedByOid.set(g.oid, gen);
+      }
+      if (gen) continue;
+      const normLines = normaliseLines(lf, g.py);
+      if (normLines.length < WINDOW_LINES) continue;
+      const matched = /* @__PURE__ */ new Set();
+      for (let i = 0; i <= normLines.length - WINDOW_LINES; i++) {
+        const h = sha256Hex(normLines.slice(i, i + WINDOW_LINES).join("\n"));
+        if (targetHashes.has(h)) matched.add(h);
+      }
+      if (matched.size === 0) continue;
+      distinct = matched;
+    }
+    for (const h of distinct) {
+      if (g.basePaths > 0) filesBase.set(h, (filesBase.get(h) ?? 0) + g.basePaths);
+      if (g.headPaths > 0) filesHead.set(h, (filesHead.get(h) ?? 0) + g.headPaths);
+    }
+  }
+  const newlyCopied = /* @__PURE__ */ new Set();
+  for (const h of targetHashes) {
+    const headCount = filesHead.get(h) ?? 0;
+    const baseCount = filesBase.get(h) ?? 0;
+    if (headCount >= 2 && headCount > baseCount) newlyCopied.add(h);
+  }
+  const distinctSpans = /* @__PURE__ */ new Set();
+  if (newlyCopied.size > 0) {
+    for (const file of changedFiles) {
+      let spanStart = -1;
+      let spanEnd = -1;
+      for (let i = 0; i < file.windowHashes.length; i++) {
+        if (!newlyCopied.has(file.windowHashes[i])) continue;
+        const wEnd = i + WINDOW_LINES - 1;
+        if (spanStart < 0) {
+          spanStart = i;
+          spanEnd = wEnd;
+        } else if (i <= spanEnd) {
+          spanEnd = wEnd;
+        } else {
+          distinctSpans.add(sha256Hex(file.normLines.slice(spanStart, spanEnd + 1).join("\n")));
+          spanStart = i;
+          spanEnd = wEnd;
+        }
+      }
+      if (spanStart >= 0) {
+        distinctSpans.add(sha256Hex(file.normLines.slice(spanStart, spanEnd + 1).join("\n")));
+      }
+    }
+  }
+  return { biggest, grew, copiedSpans: distinctSpans.size, tooLarge: false };
+}
+
+// src/prevalidate/not-checked.ts
+var EXCLUDED_SEGMENTS = /* @__PURE__ */ new Set([
+  "node_modules",
+  "vendor",
+  "fixtures",
+  "__fixtures__",
+  "testdata",
+  "dist"
+]);
+var PY_TEST_FILE3 = /(?:^|\/)(?:test_[^/]*|[^/]*_test)\.py$/;
+var JS_EXT2 = /\.(?:js|jsx|ts|tsx|mjs|cjs|mts|cts)$/;
+var JAVA_TEST_DIR = /(?:^|\/)src\/test\/java\//;
+var PYTEST_WORD = /\bpytest\b/;
+var JAVA_TEST_COMMANDS = /* @__PURE__ */ new Set(["mvn test", "./mvnw test", "gradle test", "./gradlew test"]);
+var isRegularBlob2 = (entry2) => entry2.type === "blob" && (entry2.mode === "100644" || entry2.mode === "100755");
+var hasExcludedSegment = (path) => path.split("/").some((segment) => EXCLUDED_SEGMENTS.has(segment));
+function isRustTest(path, paths2) {
+  const parts = path.split("/");
+  const file = parts[parts.length - 1];
+  if (file === void 0 || !file.endsWith(".rs") || file.length <= 3) return false;
+  for (let i = 0; i < parts.length - 1; i++) {
+    if (parts[i] !== "tests") continue;
+    const dir = parts.slice(0, i).join("/");
+    const cargo = dir === "" ? "Cargo.toml" : `${dir}/Cargo.toml`;
+    if (paths2.has(cargo)) return true;
+  }
+  return false;
+}
+function scriptsTestRunsPytest(raw) {
+  try {
+    const parsed = JSON.parse(new TextDecoder().decode(raw));
+    if (typeof parsed !== "object" || parsed === null) return false;
+    const scripts = parsed.scripts;
+    if (typeof scripts !== "object" || scripts === null) return false;
+    const test = scripts.test;
+    return typeof test === "string" && PYTEST_WORD.test(test);
+  } catch {
+    return false;
+  }
+}
+function joinLanguages(languages) {
+  if (languages.length <= 1) return languages[0] ?? "";
+  return `${languages.slice(0, -1).join(", ")} and ${languages[languages.length - 1]}`;
+}
+var filesPhrase = (n) => n === 1 ? "1 file" : `${n} files`;
+async function notChecked(git2, head, tests, named) {
+  const treeOid = await git2.treeOfCommit(head);
+  const entries = await git2.lsTree(treeOid);
+  const regular = entries.filter(isRegularBlob2);
+  const pkgEntry = regular.find((entry2) => entry2.path === "package.json");
+  const eligible = regular.filter((entry2) => !hasExcludedSegment(entry2.path));
+  const eligiblePaths = new Set(eligible.map((entry2) => entry2.path));
+  let pythonTests = 0;
+  let jsTests = 0;
+  let hasGo = false;
+  let hasRust = false;
+  let hasJava = false;
+  let hasRuby = false;
+  for (const entry2 of eligible) {
+    const p = entry2.path;
+    if (isTestPath(p)) {
+      if (PY_TEST_FILE3.test(p)) pythonTests++;
+      else if (JS_EXT2.test(p)) jsTests++;
+    }
+    if (!hasGo && p.endsWith("_test.go")) hasGo = true;
+    if (!hasRust && isRustTest(p, eligiblePaths)) hasRust = true;
+    if (!hasJava && JAVA_TEST_DIR.test(p)) hasJava = true;
+    if (!hasRuby && p.endsWith("_spec.rb")) hasRuby = true;
+  }
+  const out = [];
+  const ranHere = tests !== null && tests.head === head && (tests.result === "PASSED" || tests.result === "FAILED");
+  if (ranHere && tests.command === "npm test" && pythonTests >= 1) {
+    const runsPytest = pkgEntry !== void 0 && scriptsTestRunsPytest(await git2.blob(pkgEntry.oid));
+    if (!runsPytest) {
+      out.push(`Python tests (${filesPhrase(pythonTests)}) were not run: lyam ran only npm test.`);
+    }
+  }
+  if (ranHere && tests.command === "python3 -m pytest" && jsTests >= 1) {
+    out.push(`JavaScript tests (${filesPhrase(jsTests)}) were not run: lyam ran only pytest.`);
+  }
+  const ranJavaHere = ranHere && JAVA_TEST_COMMANDS.has(tests.command);
+  const otherLanguages = [];
+  if (hasGo) otherLanguages.push("Go");
+  if (hasRust) otherLanguages.push("Rust");
+  if (hasJava && !ranJavaHere) otherLanguages.push("Java");
+  if (hasRuby) otherLanguages.push("Ruby");
+  if (otherLanguages.length > 0) {
+    out.push(`${joinLanguages(otherLanguages)} tests were found; lyam did not run them.`);
+  }
+  if (tests === null) {
+    out.push("The tests were not checked: no test result.");
+  } else if (tests.head !== head) {
+    out.push("The tests were not checked: the tests ran on another commit.");
+  } else if (tests.result === "UNVERIFIED") {
+    const rawReason = tests.reason === null ? "no reason given" : tests.reason;
+    const reason = rawReason.endsWith(".") ? rawReason.slice(0, -1) : rawReason;
+    out.push(`The tests were not checked: ${reason}.`);
+  }
+  if (named !== null && named.dynamic > 0) {
+    out.push(
+      named.dynamic === 1 ? "1 parametrised or computed test call site could not be named." : `${named.dynamic} parametrised or computed test call sites could not be named.`
+    );
+  }
+  if (named !== null && named.focused > 0) {
+    out.push(
+      named.focused === 1 ? "1 test file uses only/fit/fdescribe, so its other tests do not run." : `${named.focused} test files use only/fit/fdescribe, so their other tests do not run.`
+    );
+  }
+  return out;
+}
+
+// src/prevalidate/on-purpose.ts
+var MAX_COMMITS = 250;
+var CLOSED_TOO_MANY_COMMITS = "the pull request has 250 or more commits";
+var CLOSED_UNLINKED_COMMIT = "a commit is not linked to a GitHub account";
+var CLOSED_MISSING_PERMISSION = "a reviewer's permission could not be read";
+var COUNTED_PERMISSIONS = /* @__PURE__ */ new Set(["admin", "maintain", "write"]);
+var MARKER = /^lyam: tests changed on purpose: (\S+)$/;
+function extractPaths(body) {
+  const out = [];
+  let fence = 0;
+  for (const line2 of body.replace(/\r\n/g, "\n").split("\n")) {
+    if (fence > 0) {
+      const close = /^[ \t]*(`{3,})[ \t]*$/.exec(line2);
+      if (close?.[1] !== void 0 && close[1].length >= fence) fence = 0;
+      continue;
+    }
+    const open = /^[ \t]*(`{3,})[^`]*$/.exec(line2);
+    if (open?.[1] !== void 0) {
+      fence = open[1].length;
+      continue;
+    }
+    if (/^[ \t]*>/.test(line2)) continue;
+    const match = MARKER.exec(line2.trim());
+    if (match?.[1] !== void 0) out.push(match[1]);
+  }
+  return out;
+}
+function onPurpose(input) {
+  if (input.commits.length >= MAX_COMMITS) {
+    return { paths: [], closed: CLOSED_TOO_MANY_COMMITS };
+  }
+  const excluded = /* @__PURE__ */ new Set([input.prAuthor]);
+  for (const commit3 of input.commits) {
+    if (commit3.author === null || commit3.committer === null) {
+      return { paths: [], closed: CLOSED_UNLINKED_COMMIT };
+    }
+    excluded.add(commit3.author.login);
+    excluded.add(commit3.committer.login);
+  }
+  const latest = /* @__PURE__ */ new Map();
+  for (const review of input.reviews) {
+    const { login, type } = review.user;
+    if (type === "Bot" || excluded.has(login)) continue;
+    if (!Object.prototype.hasOwnProperty.call(input.permissions, login)) {
+      return { paths: [], closed: CLOSED_MISSING_PERMISSION };
+    }
+    const permission = input.permissions[login];
+    if (permission === void 0 || permission === "error") {
+      return { paths: [], closed: CLOSED_MISSING_PERMISSION };
+    }
+    if (!COUNTED_PERMISSIONS.has(permission)) continue;
+    if (review.state !== "COMMENTED") {
+      latest.set(login, review);
+    }
+  }
+  for (const review of latest.values()) {
+    if (review.state === "CHANGES_REQUESTED") {
+      return { paths: [], closed: null };
+    }
+  }
+  const marked = /* @__PURE__ */ new Set();
+  for (const review of latest.values()) {
+    if (review.state !== "APPROVED" || review.commit_id !== input.head || review.body === null) {
+      continue;
+    }
+    for (const path of extractPaths(review.body)) {
+      marked.add(path);
+    }
+  }
+  return { paths: [...marked].sort(byteCompare), closed: null };
+}
+
+// src/prevalidate/erosion.ts
+var OID7 = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
+var VALUE_FLAGS = /* @__PURE__ */ new Set([
+  "base",
+  "head",
+  "summary",
+  "tests",
+  "event",
+  "reviews",
+  "commits",
+  "permissions",
+  "pulls",
+  "comments"
+]);
+var USAGE8 = "usage: corerig erosion --base <commit> --head <commit> --summary <file> [--tests <file>] [--event <file>] [--reviews <file> --commits <file> --permissions <file>] [--pulls <file> --comments <file>]";
+var isObject9 = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+function parseArgs(args) {
+  const flags = /* @__PURE__ */ new Map();
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (!arg.startsWith("--") || arg === "--") return `unexpected argument ${arg}`;
+    const eq = arg.indexOf("=");
+    const name = eq < 0 ? arg.slice(2) : arg.slice(2, eq);
+    if (!VALUE_FLAGS.has(name)) return `unknown option --${name}`;
+    if (flags.has(name)) return `option --${name} given twice`;
+    const value = eq < 0 ? args[++i] : arg.slice(eq + 1);
+    if (value === void 0) return `--${name} needs a value`;
+    flags.set(name, value);
+  }
+  return flags;
+}
+function readText(cwd, file) {
+  if (file === void 0 || file === "") return null;
+  try {
+    return readFileSync12(resolve12(cwd, file), "utf8");
+  } catch {
+    return null;
+  }
+}
+function readJsonObject(cwd, file) {
+  const raw = readText(cwd, file);
+  if (raw === null) return null;
+  try {
+    const parsed = JSON.parse(raw);
+    return isObject9(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+function readJsonLines(cwd, file) {
+  const raw = readText(cwd, file);
+  if (raw === null) return null;
+  const items = [];
+  for (const line2 of raw.split(/\r?\n/)) {
+    if (line2.trim() === "") continue;
+    try {
+      items.push(JSON.parse(line2));
+    } catch {
+      return null;
+    }
+  }
+  return items;
+}
+function readTests2(cwd, file) {
+  const obj5 = readJsonObject(cwd, file);
+  if (obj5 === null) return null;
+  const kind = obj5["kind"];
+  const version = obj5["version"];
+  const head = obj5["head"];
+  const command = obj5["command"];
+  const result = obj5["result"];
+  const exit = obj5["exit"];
+  const passedTests = obj5["passedTests"];
+  const failedTests = obj5["failedTests"];
+  const reason = obj5["reason"];
+  if (kind !== "corerig.tests" || version !== 1) return null;
+  if (typeof head !== "string" || typeof command !== "string") return null;
+  if (result !== "PASSED" && result !== "FAILED" && result !== "UNVERIFIED") return null;
+  if (exit !== null && exit !== void 0 && typeof exit !== "number") return null;
+  if (passedTests !== null && passedTests !== void 0 && typeof passedTests !== "number") return null;
+  if (failedTests !== null && failedTests !== void 0 && typeof failedTests !== "number") return null;
+  if (reason !== null && reason !== void 0 && typeof reason !== "string") return null;
+  return {
+    kind,
+    version,
+    head,
+    command,
+    result,
+    exit: typeof exit === "number" ? exit : null,
+    passedTests: typeof passedTests === "number" ? passedTests : null,
+    failedTests: typeof failedTests === "number" ? failedTests : null,
+    reason: typeof reason === "string" ? reason : null
+  };
+}
+function readEvent(cwd, file) {
+  const obj5 = readJsonObject(cwd, file);
+  if (obj5 === null) return null;
+  const pr = obj5["pull_request"];
+  if (!isObject9(pr)) return null;
+  const user = pr["user"];
+  if (!isObject9(user)) return null;
+  const login = user["login"];
+  if (typeof login !== "string") return null;
+  const body = pr["body"];
+  if (body !== null && body !== void 0 && typeof body !== "string") return null;
+  return { prAuthor: login, prBody: typeof body === "string" ? body : "" };
+}
+function readReviews(cwd, file) {
+  const raw = readJsonLines(cwd, file);
+  if (raw === null) return null;
+  const out = [];
+  for (const item of raw) {
+    if (!isObject9(item)) return null;
+    const user = item["user"];
+    if (!isObject9(user)) return null;
+    const login = user["login"];
+    const type = user["type"];
+    const state = item["state"];
+    const commitId = item["commit_id"];
+    const body = item["body"];
+    const submittedAt = item["submitted_at"];
+    if (typeof login !== "string" || typeof type !== "string") return null;
+    if (typeof state !== "string" || typeof commitId !== "string") return null;
+    if (body !== null && body !== void 0 && typeof body !== "string") return null;
+    if (submittedAt !== void 0 && typeof submittedAt !== "string") return null;
+    out.push({
+      user: { login, type },
+      state,
+      commit_id: commitId,
+      body: typeof body === "string" ? body : null,
+      submitted_at: typeof submittedAt === "string" ? submittedAt : ""
+    });
+  }
+  return out;
+}
+function readActor(value) {
+  if (value === null) return null;
+  if (!isObject9(value)) return void 0;
+  const login = value["login"];
+  return typeof login === "string" ? { login } : void 0;
+}
+function readCommits(cwd, file) {
+  const raw = readJsonLines(cwd, file);
+  if (raw === null) return null;
+  const out = [];
+  for (const item of raw) {
+    if (!isObject9(item)) return null;
+    const author = readActor(item["author"]);
+    const committer = readActor(item["committer"]);
+    if (author === void 0 || committer === void 0) return null;
+    out.push({ author, committer });
+  }
+  return out;
+}
+function readPermissions(cwd, file) {
+  const obj5 = readJsonObject(cwd, file);
+  if (obj5 === null) return null;
+  const out = /* @__PURE__ */ Object.create(null);
+  for (const [k, v] of Object.entries(obj5)) {
+    if (typeof v !== "string") return null;
+    out[k] = v;
+  }
+  return out;
+}
+function readPulls(cwd, file) {
+  const raw = readJsonLines(cwd, file);
+  if (raw === null) return null;
+  const out = [];
+  for (const item of raw) {
+    if (!isObject9(item)) return null;
+    const num = item["number"];
+    const mergedAt = item["merged_at"];
+    const mergeCommitSha = item["merge_commit_sha"];
+    const headObj = item["head"];
+    if (typeof num !== "number") return null;
+    if (mergedAt !== null && mergedAt !== void 0 && typeof mergedAt !== "string") return null;
+    if (mergeCommitSha !== null && mergeCommitSha !== void 0 && typeof mergeCommitSha !== "string") return null;
+    if (!isObject9(headObj)) return null;
+    const sha = headObj["sha"];
+    if (typeof sha !== "string") return null;
+    out.push({
+      number: num,
+      merged_at: typeof mergedAt === "string" ? mergedAt : null,
+      merge_commit_sha: typeof mergeCommitSha === "string" ? mergeCommitSha : null,
+      head: { sha }
+    });
+  }
+  return out;
+}
+function readComments(cwd, file) {
+  const raw = readJsonLines(cwd, file);
+  if (raw === null) return null;
+  const out = [];
+  for (const item of raw) {
+    if (!isObject9(item)) return null;
+    const issueUrl = item["issue_url"];
+    const user = item["user"];
+    const body = item["body"];
+    if (typeof issueUrl !== "string") return null;
+    if (body !== null && body !== void 0 && typeof body !== "string") return null;
+    let parsedUser;
+    if (user === null) {
+      parsedUser = { login: "", type: "" };
+    } else if (isObject9(user)) {
+      const login = user["login"];
+      const type = user["type"];
+      if (typeof login !== "string" || typeof type !== "string") return null;
+      parsedUser = { login, type };
+    } else {
+      return null;
+    }
+    out.push({
+      issue_url: issueUrl,
+      user: parsedUser,
+      body: typeof body === "string" ? body : ""
+    });
+  }
+  return out;
+}
+function langsForCommand(command) {
+  if (command === "npm test") return ["js"];
+  if (command === "python3 -m pytest") return ["py"];
+  if (command === "npm test && python3 -m pytest") return ["js", "py"];
+  return [];
+}
+async function erosionCli(args, io, cwd) {
+  const usage = (why) => {
+    io.err(`corerig: erosion: ${why}`);
+    io.err(USAGE8);
+    return 1;
+  };
+  const parsed = parseArgs(args);
+  if (typeof parsed === "string") return usage(parsed);
+  const base2 = parsed.get("base");
+  const head = parsed.get("head");
+  const summary = parsed.get("summary");
+  if (base2 === void 0 || !OID7.test(base2)) return usage("missing or malformed --base");
+  if (head === void 0 || !OID7.test(head)) return usage("missing or malformed --head");
+  if (summary === void 0 || summary === "") return usage("missing or malformed --summary");
+  const tests = readTests2(cwd, parsed.get("tests"));
+  const event = readEvent(cwd, parsed.get("event"));
+  const reviews = readReviews(cwd, parsed.get("reviews"));
+  const commits = readCommits(cwd, parsed.get("commits"));
+  const permissions = readPermissions(cwd, parsed.get("permissions"));
+  const pulls = readPulls(cwd, parsed.get("pulls"));
+  const comments = readComments(cwd, parsed.get("comments"));
+  let onPurposePaths = [];
+  let b1Line;
+  if (event !== null && reviews !== null && commits !== null && permissions !== null) {
+    const b1 = onPurpose({ head, prAuthor: event.prAuthor, reviews, commits, permissions });
+    onPurposePaths = b1.paths;
+    if (b1.closed !== null) {
+      b1Line = `- Not read: ${b1.closed}.`;
+    } else if (b1.paths.length > 0) {
+      b1Line = `- Marked by a reviewer with write access: ${b1.paths.join(", ")}.`;
+    } else {
+      b1Line = "- None marked.";
+    }
+  } else {
+    b1Line = "- Not read: the reviews were not fetched.";
+  }
+  const git2 = createGitPort(cwd);
+  const hasPullHistory = pulls !== null && comments !== null;
+  const b2 = await earlierTests(git2, {
+    base: base2,
+    head,
+    tests,
+    onPurpose: onPurposePaths,
+    prBody: event?.prBody ?? "",
+    pulls: hasPullHistory ? pulls : [],
+    comments: hasPullHistory ? comments : []
+  });
+  const b2Lines = !hasPullHistory && b2.status === "compared" ? b2.lines.map(
+    (line2) => line2.startsWith("Since the last verified merge") ? "Since the last verified merge: not read." : line2
+  ) : b2.lines;
+  let named = null;
+  if (tests !== null) {
+    let dynamic = 0;
+    let focused = 0;
+    for (const lang of langsForCommand(tests.command)) {
+      const res = await namedTests(git2, head, lang);
+      dynamic += res.dynamic;
+      focused += res.focused;
+    }
+    named = { dynamic, focused };
+  }
+  const b4 = await notChecked(git2, head, tests, named);
+  const b3 = await growth(git2, base2, head);
+  const b3Lines = ["File growth:"];
+  if (b3.tooLarge) {
+    b3Lines.push("- Too many code files to measure.");
+  } else if (b3.biggest === null) {
+    b3Lines.push("- No code file changed.");
+  } else {
+    b3Lines.push(
+      `- Biggest changed code file: ${b3.biggest.path} (${b3.biggest.before} to ${b3.biggest.after} lines).`
+    );
+    if (b3.grew !== null) {
+      const unit = b3.grew.added === 1 ? "line" : "lines";
+      b3Lines.push(`- Grew most: ${b3.grew.path} (+${b3.grew.added} ${unit}).`);
+    }
+    b3Lines.push(`- Newly copied blocks: ${b3.copiedSpans}.`);
+  }
+  const blocks = [["### More checks (report only)"]];
+  if (b4.length > 0) blocks.push(["What lyam did not check:", ...b4.map((s) => `- ${s}`)]);
+  blocks.push(["Earlier tests:", ...b2Lines.map((s) => `- ${s}`)]);
+  blocks.push(["Tests changed on purpose:", b1Line]);
+  blocks.push(b3Lines);
+  const section = `${blocks.map((block) => block.join("\n")).join("\n\n")}
+`;
+  try {
+    appendFileSync2(resolve12(cwd, summary), section, "utf8");
+  } catch {
+    io.err("corerig: erosion: cannot append to --summary");
+    return 1;
+  }
+  return 0;
+}
+
 // src/cli/lyam-yml.ts
 var LYAM_TESTS_YML = "# lyam, file 1 of 2: runs each pull request's own tests with a read-only token and keeps the result as a record.\n# Commit it with lyam.yml to your default branch. lyam.yml gives the verdict when this run completes.\nname: lyam-tests\non: [pull_request]\npermissions: {}\nconcurrency:\n  group: lyam-tests-${{ github.event.pull_request.number }}\n  cancel-in-progress: true\njobs:\n  tests:\n    runs-on: ubuntu-latest\n    permissions:\n      contents: read\n    steps:\n      - uses: getlyam/lyam@v1\n        with:\n          mode: tests\n";
-var LYAM_YML = "# lyam, file 2 of 2: gives the verdict on each pull request once lyam-tests.yml has run. No key: GitHub Actions vouches\n# for it. It runs the copy of this file on your default branch and never runs the pull request's code.\nname: lyam\non:\n  workflow_run:\n    workflows: [lyam-tests]\n    types: [completed]\npermissions: {}\njobs:\n  verdict:\n    if: github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.path == '.github/workflows/lyam-tests.yml'\n    runs-on: ubuntu-latest\n    permissions:\n      actions: read\n      contents: read\n      id-token: write\n      pull-requests: write\n    steps:\n      - uses: getlyam/lyam@v1\n        with:\n          mode: verdict\n          settings: ${{ vars.LYAM }}\n";
+var LYAM_YML = "# lyam, file 2 of 2: gives the verdict on each pull request once lyam-tests.yml has run. No key: GitHub Actions vouches\n# for it. It runs the copy of this file on your default branch and never runs the pull request's code.\nname: lyam\non:\n  workflow_run:\n    workflows: [lyam-tests]\n    types: [completed]\npermissions: {}\nconcurrency:\n  group: lyam-${{ github.event.workflow_run.head_repository.id }}-${{ github.event.workflow_run.head_branch }}\n  cancel-in-progress: false\njobs:\n  verdict:\n    if: github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.path == '.github/workflows/lyam-tests.yml'\n    runs-on: ubuntu-latest\n    permissions:\n      actions: read\n      contents: read\n      id-token: write\n      pull-requests: write\n    steps:\n      - uses: getlyam/lyam@v1\n        with:\n          mode: verdict\n          settings: ${{ vars.LYAM }}\n";
 
 // src/cli/install-link.ts
 var OWNER = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
@@ -26713,7 +29350,7 @@ function runInstallLink(ctx, args) {
 }
 
 // src/sniff/first-look.ts
-import { readFileSync as readFileSync11 } from "node:fs";
+import { readFileSync as readFileSync13 } from "node:fs";
 var LIMIT = 30;
 var DAY = 24 * 36e5;
 var RED_RUN = /* @__PURE__ */ new Set(["failure", "timed_out", "startup_failure"]);
@@ -26723,7 +29360,7 @@ var DONE_STATUS = /* @__PURE__ */ new Set(["success", "failure", "error"]);
 var isObj5 = (x) => typeof x === "object" && x !== null && !Array.isArray(x);
 var str2 = (x) => typeof x === "string" ? x : "";
 var time = (x) => typeof x === "string" ? Date.parse(x) : NaN;
-var FIX = "\\b(?:fix|fixes|fixed|fixup|fix-up|hotfix|follow-up|followup)(?:\\s+(?:for|to|of|on|up))?\\s*:?\\s*#";
+var FIX = "\\b(?:fix|fixes|fixed|fixup|fix-up|hotfix)(?:\\s+(?:for|to|of|on|up))?\\s*:?\\s*#";
 var fixes = (title, n) => new RegExp(`${FIX}${n}(?![0-9])`, "i").test(title);
 function pullOf(p, branch) {
   if (!isObj5(p) || typeof p.number !== "number") return null;
@@ -26742,29 +29379,37 @@ function pullOf(p, branch) {
   };
 }
 function atMerge(checks, statuses, merged) {
-  if (!isObj5(checks) || !Array.isArray(checks.check_runs) || !isObj5(statuses) || !Array.isArray(statuses.statuses))
-    return null;
+  const history = Array.isArray(statuses) ? statuses : isObj5(statuses) && Array.isArray(statuses.statuses) ? statuses.statuses : null;
+  if (!isObj5(checks) || !Array.isArray(checks.check_runs) || history === null) return null;
   const latest = /* @__PURE__ */ new Map();
   for (const r of checks.check_runs) {
     if (!isObj5(r) || r.status !== "completed") continue;
     const t = time(r.completed_at);
     if (Number.isNaN(t) || t > merged) continue;
     const name = str2(r.name);
-    const prev = latest.get(name);
-    if (prev === void 0 || t >= prev.t) latest.set(name, { t, conclusion: str2(r.conclusion) });
+    const app = isObj5(r.app) ? str2(r.app.slug) || (r.app.id == null ? "" : String(r.app.id)) : "";
+    const key = `${app}\0${name}`;
+    const prev = latest.get(key);
+    if (prev === void 0 || t >= prev.t) latest.set(key, { name, t, conclusion: str2(r.conclusion) });
   }
   const red = [];
   let finished = false;
-  for (const [name, { conclusion }] of latest) {
+  for (const { name, conclusion } of latest.values()) {
     if (RED_RUN.has(conclusion)) red.push(name);
     if (DONE_RUN.has(conclusion)) finished = true;
   }
-  for (const s of statuses.statuses) {
+  const byContext = /* @__PURE__ */ new Map();
+  for (const s of history) {
     if (!isObj5(s)) continue;
-    const t = time(s.updated_at);
+    let t = time(s.updated_at);
+    if (Number.isNaN(t)) t = time(s.created_at);
     if (Number.isNaN(t) || t > merged) continue;
-    const state = str2(s.state);
-    if (RED_STATUS.has(state)) red.push(str2(s.context));
+    const context = str2(s.context);
+    const prev = byContext.get(context);
+    if (prev === void 0 || t >= prev.t) byContext.set(context, { state: str2(s.state), t });
+  }
+  for (const [context, { state }] of byContext) {
+    if (RED_STATUS.has(state)) red.push(context);
     if (DONE_STATUS.has(state)) finished = true;
   }
   return { red: red.sort(), finished };
@@ -26808,6 +29453,7 @@ function firstLook(input) {
   const branch = str2(r.branch) || "main";
   const checks = isObj5(r.checks) ? r.checks : {};
   const statuses = isObj5(r.statuses) ? r.statuses : {};
+  const now = time(r.now);
   const unread = [];
   const all = [];
   if (Array.isArray(r.pulls)) {
@@ -26819,6 +29465,18 @@ function firstLook(input) {
   all.sort((a, b) => b.merged - a.merged || b.number - a.number);
   const looked = all.slice(0, LIMIT);
   if (!Array.isArray(r.commits)) unread.push(`commits on ${branch} (reverts pushed straight to ${branch} not seen)`);
+  else if (r.commits.length === 100 && looked.length > 0) {
+    let oldest = Infinity;
+    for (const c of r.commits) {
+      if (!isObj5(c) || !isObj5(c.commit)) continue;
+      const t = time(isObj5(c.commit.committer) ? c.commit.committer.date : void 0);
+      if (!Number.isNaN(t) && t < oldest) oldest = t;
+    }
+    if (oldest > looked[looked.length - 1].merged)
+      unread.push(
+        `commits on ${branch} before the last 100 (earlier reverts pushed straight to ${branch} not seen)`
+      );
+  }
   const later = laterItems(all, r.commits);
   const look = {
     kind: "lyam.first-look",
@@ -26829,22 +29487,26 @@ function firstLook(input) {
     looked: looked.length,
     red: { count: 0, of: 0, prs: [] },
     skipped: { count: 0, of: 0, prs: [] },
-    reverted: { count: 0, of: looked.length, prs: [] },
+    reverted: { count: 0, of: 0, prs: [] },
     required: required(r.rules, r.branchInfo),
     unread
   };
+  if (Array.isArray(r.rules) && r.rules.some((x) => isObj5(x) && x.type === "merge_queue")) look.mergeQueue = true;
   const noChecks = [];
   for (const p of looked) {
     const m = p.head === "" ? null : atMerge(checks[p.head], statuses[p.head], p.merged);
     if (m === null) noChecks.push(p.number);
     else {
       look.red.of++;
-      look.skipped.of++;
+      if (look.mergeQueue !== true) look.skipped.of++;
       if (m.red.length > 0) look.red.prs.push({ number: p.number, url: p.url, checks: [...new Set(m.red)] });
-      else if (!m.finished) look.skipped.prs.push({ number: p.number, url: p.url });
+      else if (look.mergeQueue !== true && !m.finished) look.skipped.prs.push({ number: p.number, url: p.url });
     }
-    const rf = revertOrFix(p, later, repo);
-    if (rf !== null) look.reverted.prs.push({ number: p.number, url: p.url, ...rf });
+    if (Number.isNaN(now) || now - p.merged >= DAY) {
+      look.reverted.of++;
+      const rf = revertOrFix(p, later, repo);
+      if (rf !== null) look.reverted.prs.push({ number: p.number, url: p.url, ...rf });
+    }
   }
   look.red.count = look.red.prs.length;
   look.skipped.count = look.skipped.prs.length;
@@ -26860,7 +29522,9 @@ function firstLookLines(l) {
   ];
   lines.push(`Merged while a check was red: ${l.red.count} of ${l.red.of}`);
   for (const p of l.red.prs) lines.push(`  #${p.number} ${p.url} (red: ${p.checks.join(", ")})`);
-  lines.push(`Merged with checks skipped (no check finished before the merge): ${l.skipped.count} of ${l.skipped.of}`);
+  lines.push(
+    `Merged with no check finished before the merge: ${l.mergeQueue === true ? `not counted (${l.branch} uses a merge queue, so its checks run on the queue's commits)` : `${l.skipped.count} of ${l.skipped.of}`}`
+  );
   for (const p of l.skipped.prs) lines.push(`  #${p.number} ${p.url}`);
   lines.push(`Reverted or fixed up within a day: ${l.reverted.count} of ${l.reverted.of}`);
   for (const p of l.reverted.prs) lines.push(`  #${p.number} ${p.url} (${p.kind} ${p.by})`);
@@ -26869,7 +29533,7 @@ function firstLookLines(l) {
   );
   if (l.required === "yes" && l.red.count === 0 && l.red.of > 0)
     lines.push(
-      "Your required checks held. What CoreRig checks beyond CI: it runs the tests where CI does not, flags edits outside the order and deleted test files, says what it could not judge, and signs a receipt a client can check."
+      "Your required checks held. What CoreRig checks beyond CI: it runs the tests where CI does not, says what it could not judge, and signs a receipt a client can check."
     );
   lines.push(`Could not read: ${l.unread.length === 0 ? "nothing" : l.unread.join("; ")}`);
   lines.push(
@@ -26877,7 +29541,7 @@ function firstLookLines(l) {
   );
   return lines;
 }
-async function gather(repo, get) {
+async function gather(repo, get, now = /* @__PURE__ */ new Date()) {
   const read = async (path) => {
     try {
       return await get(path) ?? null;
@@ -26885,25 +29549,59 @@ async function gather(repo, get) {
       return null;
     }
   };
-  const base = `/repos/${repo}`;
-  const info = await read(base);
+  const base2 = `/repos/${repo}`;
+  const info = await read(base2);
   const branch = isObj5(info) && typeof info.default_branch === "string" ? info.default_branch : "main";
   const b = encodeURIComponent(branch);
-  const pulls = await read(`${base}/pulls?state=closed&base=${b}&sort=updated&direction=desc&per_page=100`);
+  const query = `state=closed&base=${b}&sort=updated&direction=desc&per_page=100`;
+  let pulls = await read(`${base2}/pulls?${query}&page=1`);
+  if (Array.isArray(pulls)) {
+    const all = [...pulls];
+    let last = pulls;
+    for (let n = 2; n <= 3 && last.length === 100; n++) {
+      const next = await read(`${base2}/pulls?${query}&page=${n}`);
+      if (!Array.isArray(next)) break;
+      all.push(...next);
+      last = next;
+    }
+    pulls = all;
+  }
+  const PAGE = 100;
+  const PAGES = 3;
+  const readList = async (path, of) => {
+    const first = of(await read(path(1)));
+    if (first === null) return null;
+    const all = [...first];
+    let last = first.length;
+    for (let n = 2; n <= PAGES && last === PAGE; n++) {
+      const next = of(await read(path(n)));
+      if (next === null) break;
+      all.push(...next);
+      last = next.length;
+    }
+    return all;
+  };
   const checks = {};
   const statuses = {};
   if (Array.isArray(pulls)) {
     const merged = pulls.map((p) => pullOf(p, branch)).filter((p) => p !== null && /^[0-9a-f]{40}$/.test(p.head));
     merged.sort((x, y) => y.merged - x.merged || y.number - x.number);
     for (const p of merged.slice(0, LIMIT)) {
-      checks[p.head] = await read(`${base}/commits/${p.head}/check-runs?per_page=100&filter=all`);
-      statuses[p.head] = await read(`${base}/commits/${p.head}/status?per_page=100`);
+      const runs = await readList(
+        (n) => `${base2}/commits/${p.head}/check-runs?per_page=100&filter=all&page=${n}`,
+        (r) => isObj5(r) && Array.isArray(r.check_runs) ? r.check_runs : null
+      );
+      checks[p.head] = runs === null ? null : { check_runs: runs };
+      statuses[p.head] = await readList(
+        (n) => `${base2}/commits/${p.head}/statuses?per_page=100&page=${n}`,
+        (r) => Array.isArray(r) ? r : null
+      );
     }
   }
-  const commits = await read(`${base}/commits?sha=${b}&per_page=100`);
-  const rules = await read(`${base}/rules/branches/${b}`);
-  const branchInfo = await read(`${base}/branches/${b}`);
-  return { repo, branch, pulls, checks, statuses, commits, rules, branchInfo };
+  const commits = await read(`${base2}/commits?sha=${b}&per_page=100`);
+  const rules = await read(`${base2}/rules/branches/${b}`);
+  const branchInfo = await read(`${base2}/branches/${b}`);
+  return { repo, branch, pulls, checks, statuses, commits, rules, branchInfo, now: now.toISOString() };
 }
 function githubGet(token, api = "https://api.github.com") {
   return async (path) => {
@@ -26917,20 +29615,20 @@ function githubGet(token, api = "https://api.github.com") {
     return res.ok ? res.json() : null;
   };
 }
-var USAGE7 = [
+var USAGE9 = [
   "usage: corerig sniff (--records <file> | --repo <owner>/<name>) [--json]",
   "  The first look: the last 30 merged pull requests, from GitHub's own record. --repo reads GitHub with",
   "  GITHUB_TOKEN or GH_TOKEN; --records reads a file of the same responses. Runs no tests."
 ];
 async function runSniff(io, opts, env = process.env) {
   if (opts.help) {
-    USAGE7.forEach(io.out);
+    USAGE9.forEach(io.out);
     return 0;
   }
   let records;
   if (opts.records !== void 0) {
     try {
-      records = JSON.parse(readFileSync11(opts.records, "utf8"));
+      records = JSON.parse(readFileSync13(opts.records, "utf8"));
     } catch {
       io.err(`corerig: cannot read --records ${opts.records}`);
       return 1;
@@ -26944,7 +29642,7 @@ async function runSniff(io, opts, env = process.env) {
     records = await gather(opts.repo, githubGet(token));
   } else {
     io.err("corerig: sniff needs --records <file> or --repo <owner>/<name>");
-    USAGE7.forEach(io.err);
+    USAGE9.forEach(io.err);
     return 1;
   }
   const look = firstLook(records);
@@ -26967,7 +29665,7 @@ function actionsTokenGetter(env) {
 }
 
 // src/cli/main.ts
-var USAGE8 = [
+var USAGE10 = [
   "usage: corerig <command> [options]",
   "  replay <run> [--expect <sha256>] [--check [--rules <file>]]",
   "  replay --check <comparison>",
@@ -26977,8 +29675,11 @@ var USAGE8 = [
   "       [--receipt <file>] [--comment <file>] [--key <file>] [--signer <principal>] [--tests <file>]",
   "       [--history <file>]",
   "  tests --head <ref> --out <file> [--timeout <seconds>]",
+  "  proof --base <ref> --head <ref> --out <file> [--run-old --head-tests <file> [--wip] [--timeout <seconds>]]",
   "  void --head <commit> --comment <file>",
   "  tally --comment <file> --head <commit> --pr <n> --now <time> --comments <file> [--pulls <file> --details-url <url>]",
+  "  erosion --base <commit> --head <commit> --summary <file> [--tests <file>] [--event <file>]",
+  "          [--reviews <file> --commits <file> --permissions <file>] [--pulls <file> --comments <file>]",
   "  rate --history <file> [--json]",
   "  sniff (--records <file> | --repo <owner>/<name>) [--json]",
   "  badge --out <file> [--rate --history <file>]",
@@ -26998,20 +29699,20 @@ var FOOT = "Project files only; settings in your home folder are not read or wri
 var SHADOW_LINE = "init: shadow mode, nothing is blocked";
 var INIT_WIRED = ["claude-code", "cursor", "codex"];
 function recordSession(cwd, tool, event, stdin, result) {
-  const dir = join10(cwd, ".corerig", "sessions");
+  const dir = join11(cwd, ".corerig", "sessions");
   try {
-    if (!statSync5(dir).isDirectory()) return null;
+    if (!statSync6(dir).isDirectory()) return null;
   } catch {
     return null;
   }
   const sid = sessionId(tool, stdin);
   if ("why" in sid) return sid.why;
-  const file = join10(dir, `${sid.id}.jsonl`);
+  const file = join11(dir, `${sid.id}.jsonl`);
   const lock = `${file}.lock`;
   const until = Date.now() + 2e3;
   for (; ; ) {
     try {
-      mkdirSync4(lock);
+      mkdirSync5(lock);
       break;
     } catch (e) {
       if (e.code !== "EEXIST") return "file error";
@@ -27022,11 +29723,11 @@ function recordSession(cwd, tool, event, stdin, result) {
   try {
     let text2 = "";
     try {
-      text2 = readFileSync12(file, "utf8");
+      text2 = readFileSync14(file, "utf8");
     } catch (e) {
       if (e.code !== "ENOENT") return "file error";
     }
-    appendFileSync2(file, `${nextLine(text2, tool, event, stdin, result)}
+    appendFileSync3(file, `${nextLine(text2, tool, event, stdin, result)}
 `);
     return null;
   } catch {
@@ -27086,12 +29787,12 @@ async function runCli(argv, io) {
   const ctx = { out, err, cwd: io?.cwd ?? process.cwd(), runsDir: runsDirFrom(process.env, homedir()) };
   const usage = (why) => {
     err(`corerig: ${why}`);
-    USAGE8.forEach(err);
+    USAGE10.forEach(err);
     return EXIT.usage;
   };
   const [command, ...rest] = argv;
   if (command === "--help" || command === "-h" || command === "help") {
-    USAGE8.forEach(out);
+    USAGE10.forEach(out);
     return EXIT.ok;
   }
   if (command === void 0) return usage("no command given");
@@ -27107,6 +29808,7 @@ async function runCli(argv, io) {
       bools: ["json", "strict", "help", "github-oidc"]
     },
     tests: { values: ["head", "out", "timeout"], bools: ["help"] },
+    proof: { values: ["base", "head", "out", "head-tests", "timeout"], bools: ["help", "run-old", "wip"] },
     rate: { values: ["history"], bools: ["json", "help"] },
     sniff: { values: ["records", "repo"], bools: ["json", "help"] },
     badge: { values: ["out", "history"], bools: ["rate", "help"] },
@@ -27121,6 +29823,7 @@ async function runCli(argv, io) {
     session: { values: ["transcript"], bools: [] }
   };
   if (command === "tally") return tallyCli(rest, { out, err }, ctx.cwd);
+  if (command === "erosion") return erosionCli(rest, { out, err }, ctx.cwd);
   if (!(command in specs)) return usage(`unknown command ${command}`);
   const parsed = parse4(sub ? rest.slice(1) : rest, specs[command]);
   if (typeof parsed === "string") return usage(parsed);
@@ -27131,7 +29834,7 @@ async function runCli(argv, io) {
   };
   if (command === "hosts") {
     if (positionals.length > 0 || rest.includes("--")) return usage("hosts takes no arguments");
-    const found = detectHosts((p) => existsSync7(join10(ctx.cwd, p)));
+    const found = detectHosts((p) => existsSync8(join11(ctx.cwd, p)));
     if (flags.has("json"))
       out(JSON.stringify({ version: 1, scope: "project", hosts: HOSTS.map((h) => ({ ...h, found: found.includes(h.id) })) }));
     else {
@@ -27144,21 +29847,21 @@ async function runCli(argv, io) {
     if (positionals.length > 0 || rest.includes("--")) return usage("detect takes no arguments");
     const read = (p) => {
       try {
-        return readFileSync12(join10(ctx.cwd, p), "utf8");
+        return readFileSync14(join11(ctx.cwd, p), "utf8");
       } catch {
         return null;
       }
     };
     const list = (d2) => {
       try {
-        return readdirSync3(join10(ctx.cwd, d2));
+        return readdirSync3(join11(ctx.cwd, d2));
       } catch {
         return [];
       }
     };
-    const pathDirs = (process.env.PATH ?? "").split(delimiter);
-    const which = (c) => pathDirs.some((dir) => existsSync7(join10(dir, c)));
-    const d = detect({ has: (p) => existsSync7(join10(ctx.cwd, p)), read, list, which }, { names: Object.keys(process.env) });
+    const pathDirs = (process.env.PATH ?? "").split(delimiter2);
+    const which = (c) => pathDirs.some((dir) => existsSync8(join11(dir, c)));
+    const d = detect({ has: (p) => existsSync8(join11(ctx.cwd, p)), read, list, which }, { names: Object.keys(process.env) });
     if (flags.has("json")) out(JSON.stringify(d));
     else {
       const tool = d.hosts.length === 1 ? "agent tool" : "agent tools";
@@ -27174,12 +29877,12 @@ async function runCli(argv, io) {
     if (positionals.length > 0 || rest.includes("--")) return usage("doctor takes no arguments");
     const read = (p) => {
       try {
-        return readFileSync12(join10(ctx.cwd, p), "utf8");
+        return readFileSync14(join11(ctx.cwd, p), "utf8");
       } catch {
         return null;
       }
     };
-    const findings = diagnose({ has: (p) => existsSync7(join10(ctx.cwd, p)), read });
+    const findings = diagnose({ has: (p) => existsSync8(join11(ctx.cwd, p)), read });
     if (flags.has("json")) out(JSON.stringify({ version: 1, scope: "project", findings }));
     else {
       for (const f of findings) {
@@ -27195,13 +29898,13 @@ async function runCli(argv, io) {
     if (positionals.length !== 2 || rest.includes("--")) return usage("hook takes <tool> <event> and no options");
     const read = (p) => {
       try {
-        return readFileSync12(join10(ctx.cwd, p), "utf8");
+        return readFileSync14(join11(ctx.cwd, p), "utf8");
       } catch {
         return null;
       }
     };
     const stdin = readStdin();
-    const has2 = (p) => existsSync7(join10(ctx.cwd, p));
+    const has2 = (p) => existsSync8(join11(ctx.cwd, p));
     const known = positionals[1] === "pre-tool" || positionals[1] === "stop";
     const underGrok = process.env.GROK_HOOK_EVENT !== void 0 && ["claude-code", "cursor"].includes(positionals[0]) && known;
     if (underGrok && has2(GROK_HOST.hooks)) {
@@ -27225,7 +29928,7 @@ async function runCli(argv, io) {
       return usage(replay2 ? "session replay takes <file> --transcript <file>" : "session verify takes <file>");
     let text2;
     try {
-      text2 = readFileSync12(resolve10(ctx.cwd, positionals[0]), "utf8");
+      text2 = readFileSync14(resolve13(ctx.cwd, positionals[0]), "utf8");
     } catch {
       out("session: not found");
       return EXIT.incomplete;
@@ -27238,19 +29941,19 @@ async function runCli(argv, io) {
     if (!replay2) return EXIT.ok;
     let transcript;
     try {
-      transcript = readFileSync12(resolve10(ctx.cwd, transcriptArg), "utf8");
+      transcript = readFileSync14(resolve13(ctx.cwd, transcriptArg), "utf8");
     } catch {
       out("session replay: transcript not found");
       return EXIT.incomplete;
     }
     const read = (p) => {
       try {
-        return readFileSync12(join10(ctx.cwd, p), "utf8");
+        return readFileSync14(join11(ctx.cwd, p), "utf8");
       } catch {
         return null;
       }
     };
-    const probe = { has: (p) => existsSync7(join10(ctx.cwd, p)), read };
+    const probe = { has: (p) => existsSync8(join11(ctx.cwd, p)), read };
     const r = replaySession(text2, transcript, (stdin) => hook("claude-code", "pre-tool", stdin, probe));
     out(r.line);
     return r.kind === "ok" ? EXIT.ok : r.kind === "differs" ? EXIT.differs : EXIT.incomplete;
@@ -27264,13 +29967,13 @@ async function runCli(argv, io) {
     const shadow = flags.has("shadow");
     const read = (p) => {
       try {
-        return readFileSync12(join10(ctx.cwd, p), "utf8");
+        return readFileSync14(join11(ctx.cwd, p), "utf8");
       } catch {
         return null;
       }
     };
-    const has2 = (p) => existsSync7(join10(ctx.cwd, p));
-    const manifestPath = join10(ctx.cwd, ".corerig/init.json");
+    const has2 = (p) => existsSync8(join11(ctx.cwd, p));
+    const manifestPath = join11(ctx.cwd, ".corerig/init.json");
     const refuse = (why) => {
       err(`corerig: init: ${why}`);
       return EXIT.differs;
@@ -27278,7 +29981,7 @@ async function runCli(argv, io) {
     if (undo) {
       let m;
       try {
-        m = JSON.parse(readFileSync12(manifestPath, "utf8"));
+        m = JSON.parse(readFileSync14(manifestPath, "utf8"));
       } catch {
         return refuse(".corerig/init.json is missing or unreadable");
       }
@@ -27291,19 +29994,19 @@ async function runCli(argv, io) {
       const undone = [];
       for (const f of [...files].reverse()) {
         if (f.kind === "create") {
-          rmSync3(join10(ctx.cwd, f.path), { force: true });
+          rmSync5(join11(ctx.cwd, f.path), { force: true });
           undone.push({ kind: "remove", path: f.path });
           if (!asJson) out(`remove ${f.path}`);
         } else {
-          writeFileSync9(join10(ctx.cwd, f.path), f.before ?? "");
+          writeFileSync11(join11(ctx.cwd, f.path), f.before ?? "");
           undone.push({ kind: "restore", path: f.path });
           if (!asJson) out(`restore ${f.path}`);
         }
       }
-      rmSync3(manifestPath, { force: true });
+      rmSync5(manifestPath, { force: true });
       for (const d of [...dirs].reverse()) {
         try {
-          rmdirSync(join10(ctx.cwd, d));
+          rmdirSync(join11(ctx.cwd, d));
         } catch {
         }
       }
@@ -27316,7 +30019,7 @@ async function runCli(argv, io) {
     }
     let bundle;
     try {
-      bundle = readFileSync12(fileURLToPath(import.meta.url), "utf8");
+      bundle = readFileSync14(fileURLToPath(import.meta.url), "utf8");
     } catch {
       return refuse("cannot read the running bundle");
     }
@@ -27334,9 +30037,9 @@ async function runCli(argv, io) {
       return EXIT.ok;
     }
     let prior = { files: [], dirs: [] };
-    if (existsSync7(manifestPath)) {
+    if (existsSync8(manifestPath)) {
       try {
-        const p = JSON.parse(readFileSync12(manifestPath, "utf8"));
+        const p = JSON.parse(readFileSync14(manifestPath, "utf8"));
         prior = { files: Array.isArray(p.files) ? p.files : [], dirs: Array.isArray(p.dirs) ? p.dirs : [] };
       } catch {
       }
@@ -27347,29 +30050,29 @@ async function runCli(argv, io) {
       for (const part of rel.split("/")) {
         if (part === "" || part === ".") continue;
         cur = cur === "" ? part : `${cur}/${part}`;
-        if (!existsSync7(join10(ctx.cwd, cur))) {
-          mkdirSync4(join10(ctx.cwd, cur));
+        if (!existsSync8(join11(ctx.cwd, cur))) {
+          mkdirSync5(join11(ctx.cwd, cur));
           if (!created.includes(cur)) created.push(cur);
         }
       }
     };
     const record2 = [];
     for (const a of planned) {
-      ensureDir(dirname2(a.path));
-      const target = join10(ctx.cwd, a.path);
+      ensureDir(dirname3(a.path));
+      const target = join11(ctx.cwd, a.path);
       if (a.kind === "create") {
-        writeFileSync9(target, a.text);
+        writeFileSync11(target, a.text);
         record2.push({ path: a.path, kind: a.kind, before: null, sha256: sha256Hex2(a.text) });
       } else {
-        const before = readFileSync12(target, "utf8");
+        const before = readFileSync14(target, "utf8");
         const next = a.kind === "merge" ? a.text : before + (before.endsWith("\n") ? "" : "\n") + a.text + "\n";
-        writeFileSync9(target, next);
+        writeFileSync11(target, next);
         record2.push({ path: a.path, kind: a.kind, before, sha256: sha256Hex2(next) });
       }
       if (!asJson) out(`${a.kind} ${a.path}`);
     }
     if (record2.length > 0)
-      writeFileSync9(manifestPath, `${JSON.stringify({ version: 1, ...shadow ? { shadow: true } : {}, files: [...prior.files, ...record2], dirs: [...prior.dirs, ...created] }, null, 2)}
+      writeFileSync11(manifestPath, `${JSON.stringify({ version: 1, ...shadow ? { shadow: true } : {}, files: [...prior.files, ...record2], dirs: [...prior.dirs, ...created] }, null, 2)}
 `);
     if (asJson) out(JSON.stringify({ version: 1, scope: "project", dryRun: false, ...shadow ? { shadow: true } : {}, actions }));
     else {
@@ -27400,19 +30103,32 @@ async function runCli(argv, io) {
     if (positionals.length > 0 || parsed.rest.length > 0) return usage("tests takes no arguments");
     return runTests(ctx, ctx.cwd, { head: value("head"), out: value("out"), timeout: value("timeout"), help: flags.has("help") });
   }
+  if (command === "proof") {
+    if (positionals.length > 0 || parsed.rest.length > 0) return usage("proof takes no arguments");
+    return runProof(ctx, ctx.cwd, {
+      base: value("base"),
+      head: value("head"),
+      out: value("out"),
+      help: flags.has("help"),
+      runOld: flags.has("run-old"),
+      headTests: value("head-tests"),
+      wip: flags.has("wip"),
+      timeout: value("timeout")
+    });
+  }
   if (command === "rate") {
     if (positionals.length > 0 || parsed.rest.length > 0) return usage("rate takes no arguments");
-    return runRate(ctx, { history: value("history") === void 0 ? void 0 : resolve10(ctx.cwd, value("history")), json: flags.has("json"), help: flags.has("help") });
+    return runRate(ctx, { history: value("history") === void 0 ? void 0 : resolve13(ctx.cwd, value("history")), json: flags.has("json"), help: flags.has("help") });
   }
   if (command === "sniff") {
     if (positionals.length > 0 || parsed.rest.length > 0) return usage("sniff takes no arguments");
     const records = value("records");
-    return runSniff(ctx, { records: records === void 0 ? void 0 : resolve10(ctx.cwd, records), repo: value("repo"), json: flags.has("json"), help: flags.has("help") });
+    return runSniff(ctx, { records: records === void 0 ? void 0 : resolve13(ctx.cwd, records), repo: value("repo"), json: flags.has("json"), help: flags.has("help") });
   }
   if (command === "install-link") return runInstallLink(ctx, { repo: value("repo"), branch: value("branch"), positionals: [...positionals, ...parsed.rest] });
   if (command === "badge") {
     if (positionals.length > 0 || parsed.rest.length > 0) return usage("badge takes no arguments");
-    const at2 = (v) => v === void 0 ? void 0 : resolve10(ctx.cwd, v);
+    const at2 = (v) => v === void 0 ? void 0 : resolve13(ctx.cwd, v);
     return runBadge(ctx, { out: at2(value("out")), shown: value("out"), history: at2(value("history")), rate: flags.has("rate"), help: flags.has("help") });
   }
   if (command === "void") {
