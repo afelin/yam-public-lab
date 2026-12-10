@@ -290,9 +290,34 @@ runs:
         since="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/lyam.yml" --jq .created_at 2>/dev/null || true)"
         case "$since" in [0-9][0-9][0-9][0-9]-*) since="&since=$since";; *) since="";; esac
         if gh api --paginate "repos/$GITHUB_REPOSITORY/issues/comments?per_page=100$since" --jq "$pick" > "$all" 2>/dev/null \
-          && gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=closed&per_page=100" --jq '.[] | {number, merged_at, merge_commit_sha, body, user: .user.login} | tojson' > "$pulls" 2>/dev/null; then
+          && gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=closed&per_page=100" --jq '.[] | {number, merged_at, merge_commit_sha, body, user: .user.login, head: {sha: (.head.sha // "")}} | tojson' > "$pulls" 2>/dev/null; then
           cat "$mine" >> "$all"
-          node "$GITHUB_ACTION_PATH/dist/lyam.mjs" tally "${flags[@]}" --comments "$all" --pulls "$pulls" --summary "$GITHUB_STEP_SUMMARY" --details-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          reverts="$RUNNER_TEMP/lyam-reverts.jsonl"; facts="$RUNNER_TEMP/lyam-revert-facts.jsonl"
+          : > "$facts"
+          # At most the newest 20 candidates: a failed check on the reverted merge, or a bug label on a closes issue.
+          # Any API error skips that fact and never fails the step; with the tally off, none of it runs.
+          if [ "$TALLY" != off ] && [ "$TALLY" != false ] && node "$GITHUB_ACTION_PATH/dist/lyam.mjs" tally "${flags[@]}" --list-reverts "$reverts" --comments "$all" --pulls "$pulls" --repo "$GITHUB_REPOSITORY" 2>/dev/null; then
+            tail -n 20 "$reverts" | while IFS= read -r row; do
+              [ -n "$row" ] || continue
+              commit="$(printf '%s' "$row" | jq -r '.commit // empty')"; by="$(printf '%s' "$row" | jq -r '.by // empty')"
+              if [ -n "$commit" ]; then
+                fail="$(gh api "repos/$GITHUB_REPOSITORY/commits/$commit/check-runs" --jq '[.check_runs[].conclusion] | map(select(. == "failure" or . == "timed_out")) | length' 2>/dev/null || echo 0)"
+                state="$(gh api "repos/$GITHUB_REPOSITORY/commits/$commit/status" --jq '.state' 2>/dev/null || echo "")"
+                if [ "$fail" != "0" ] || [ "$state" = failure ] || [ "$state" = error ]; then
+                  jq -nc --arg c "$commit" '{commit: $c, failedCheck: true}' >> "$facts"
+                fi
+              fi
+              printf '%s' "$row" | jq -r '.closes[]?' 2>/dev/null | while IFS= read -r issue; do
+                [ -n "$issue" ] || continue
+                isPr="$(gh api "repos/$GITHUB_REPOSITORY/issues/$issue" --jq 'has("pull_request")' 2>/dev/null || echo true)"
+                bug="$(gh api "repos/$GITHUB_REPOSITORY/issues/$issue" --jq '[.labels[].name] | map(select(. == "bug")) | length' 2>/dev/null || echo 0)"
+                if [ "$isPr" = "false" ] && [ "$bug" != "0" ]; then
+                  jq -nc --argjson p "$by" '{pr: $p, bugIssue: true}' >> "$facts"
+                fi
+              done
+            done
+          fi
+          node "$GITHUB_ACTION_PATH/dist/lyam.mjs" tally "${flags[@]}" --repo "$GITHUB_REPOSITORY" --revert-facts "$facts" --comments "$all" --pulls "$pulls" --summary "$GITHUB_STEP_SUMMARY" --details-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
         else
           echo "::warning::lyam: could not read the repo's past verdicts, so this comment has no tally line."
           node "$GITHUB_ACTION_PATH/dist/lyam.mjs" tally "${flags[@]}" --comments "$mine"

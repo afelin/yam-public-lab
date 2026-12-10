@@ -20,7 +20,7 @@ jobs:
       id-token: write
       pull-requests: write
     steps:
-      - uses: afelin/yam-public-lab/action@ff0ce8b3813cb0a51236b257ab88c767427d723b
+      - uses: afelin/yam-public-lab/action@a30c2cf08329db6b80030cb77e2729f6ec325b0a
         with:
           mode: verdict
           settings: ${{ vars.LYAM }}

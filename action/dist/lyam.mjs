@@ -22773,59 +22773,11 @@ var receipt_keys_default = {
 var encoder9 = new TextEncoder();
 var RECEIPT_KEYS = new Set(receipt_keys_default.keys);
 
-// src/prevalidate/assertions.ts
+// src/prevalidate/test-text.ts
 var isTestPath = (p) => /(?:^|\/)(?:__tests__|tests?|spec)\//.test(p) || /\.(?:test|spec)\.[cm]?[jt]sx?$/.test(p) || /(?:^|\/)(?:test_[^/]*|[^/]*_test)\.py$/.test(p);
 var isPy = (p) => p.endsWith(".py");
 var isSnapshotPath = (p) => /\.snap$/.test(p) || /(?:^|\/)__snapshots__\//.test(p);
-var LIT = String.raw`(?:true|false|null|undefined|-?\d+(?:\.\d+)?|"[^"\n]*"|'[^'\n]*'|\x60[^\x60$\n]*\x60)`;
-var CONSTANT = [
-  new RegExp(
-    String.raw`\bexpect\s*\(\s*(${LIT})\s*\)\s*\.\s*(?:not\s*\.\s*)?(?:toBe|toEqual|toStrictEqual)\s*\(\s*\1\s*\)`,
-    "g"
-  ),
-  new RegExp(String.raw`\bexpect\s*\(\s*(?:true|1|"[^"\n]+"|'[^'\n]+')\s*\)\s*\.\s*toBeTruthy\s*\(\s*\)`, "g"),
-  new RegExp(String.raw`\bexpect\s*\(\s*(?:false|0|null|undefined|""|'')\s*\)\s*\.\s*toBeFalsy\s*\(\s*\)`, "g"),
-  new RegExp(String.raw`\bassert(?:\s*\.\s*ok)?\s*\(\s*(?:true|1|"[^"\n]+"|'[^'\n]+')\s*[,)]`, "g"),
-  new RegExp(
-    String.raw`\bassert\s*\.\s*(?:equal|strictEqual|deepEqual|deepStrictEqual)\s*\(\s*(${LIT})\s*,\s*\1\s*[,)]`,
-    "g"
-  )
-];
-var ASSERT = /\bexpect\s*\(|\bassert(?:\s*\.\s*\w+)*\s*\(|\.should\b|\bt\s*\.\s*(?:is|not|true|false|deepEqual|throws)\s*\(/g;
-var TESTS = /\b(?:it|test)(?:\s*\.\s*each\s*\([^)]*\))?\s*\(/g;
-var SKIPS = /\b(?:xit|xtest|xdescribe|fit|fdescribe)\s*\(|\.\s*(?:skip|only|todo)\b/g;
-var TRY = /\btry\s*\{/g;
-var FOCUS = /\b(?:fit|fdescribe)\s*\(|\.\s*only\b/g;
-var WEAK = /\.\s*(?:toBeTruthy|toBeDefined|toBeFalsy|toBeUndefined|toBeNull)\s*\(/g;
-var STRONG = /\.\s*(?:toBe|toEqual|toStrictEqual|toMatchObject|toContain|toHaveLength|toThrow\w*)\s*\(/g;
-var INLINE = /toMatchInlineSnapshot\s*\(\s*(`[\s\S]*?`|"[^"\n]*"|'[^'\n]*')?\s*\)/g;
 var count = (text2, re) => text2.match(re)?.length ?? 0;
-var closeOf = (text2, open) => {
-  let depth = 0;
-  for (let i = open; i < text2.length; i++) {
-    if (text2[i] === "{") depth++;
-    else if (text2[i] === "}" && --depth === 0) return i + 1;
-  }
-  return -1;
-};
-var has = (text2, re) => new RegExp(re.source).test(text2);
-var SWALLOW_GUARD = /\bthrow\b|\bfail\s*\(/;
-var swallowingTries = (text2) => {
-  let n = 0;
-  for (const m of text2.matchAll(TRY)) {
-    const bodyEnd = closeOf(text2, m.index + m[0].length - 1);
-    if (bodyEnd < 0) continue;
-    const c = /^\s*catch\s*(?:\([^)]*\)\s*)?\{/.exec(text2.slice(bodyEnd));
-    if (c === null) continue;
-    const catchOpen = bodyEnd + c[0].length - 1;
-    const catchEnd = closeOf(text2, catchOpen);
-    if (catchEnd < 0) continue;
-    const body = text2.slice(m.index + m[0].length, bodyEnd - 1);
-    const handler = text2.slice(catchOpen + 1, catchEnd - 1);
-    if (has(body, ASSERT) && !has(handler, ASSERT) && !has(handler, SWALLOW_GUARD)) n++;
-  }
-  return n;
-};
 var stripComments = (t) => {
   let out = "";
   let prev = "";
@@ -22873,23 +22825,8 @@ var stripComments = (t) => {
   }
   return out;
 };
-function textStats(source, path = "") {
-  if (isPy(path)) return pyStats(source);
-  const text2 = stripComments(source);
-  const constants = CONSTANT.reduce((n, re) => n + count(text2, re), 0);
-  const weak = count(text2, WEAK);
-  const strong = count(text2, STRONG);
-  return {
-    assertions: Math.max(0, count(text2, ASSERT) - constants),
-    tests: count(text2, TESTS),
-    constants,
-    skips: count(text2, SKIPS),
-    tries: swallowingTries(text2),
-    weak,
-    strong,
-    inline: [...text2.matchAll(INLINE)].map((m) => m[1] ?? "").sort()
-  };
-}
+
+// src/prevalidate/py-tests.ts
 function pyStrip(t) {
   let out = "";
   let i = 0;
@@ -23203,6 +23140,8 @@ function pyTestNamesStrict(source) {
   const lines = pyStrip(source).replace(/\r/g, "").split("\n");
   return pyScanStrictSuite(lines, 0, lines.length, null);
 }
+
+// src/prevalidate/js-test-names.ts
 var CALL = /\b(describe|suite|it|test)\b((?:\s*\.\s*\w+)*)\s*(?=[(`])/g;
 var UNTRACKED = /^(?:skip|only|todo|fails|failing|skipIf|runIf)$/;
 function literalEnd(t, i) {
@@ -23275,6 +23214,54 @@ function testNames(source, path = "") {
   const { names, dynamic, each } = scanTests(source, path);
   return { names, dynamic, each };
 }
+function scanTests(source, path = "") {
+  if (isPy(path)) return pyScanTests(source);
+  const t = stripComments(source);
+  const names = [];
+  const calls = /* @__PURE__ */ new Map();
+  const dynamic = [];
+  const each = [];
+  const stack = [];
+  for (const m of t.matchAll(CALL)) {
+    const at2 = m.index;
+    if (/[.\w$]/.test(t[at2 - 1] ?? "")) continue;
+    while (stack.length && stack[stack.length - 1].close <= at2) stack.pop();
+    const mods = [...m[2].matchAll(/\w+/g)].map((x) => x[0]);
+    const isEach = mods.includes("each");
+    let i = at2 + m[0].length;
+    let rows = null;
+    if (isEach) {
+      const tableAt = i;
+      i = t[i] === "`" ? literalEnd(t, i) : closeAt(t, i, "(", ")");
+      rows = t[tableAt] === "`" ? rowsOf(t.slice(tableAt, i), true) : rowsOf(t.slice(tableAt + 1, i - 1), false);
+      while (/\s/.test(t[i] ?? "")) i++;
+      if (t[i] !== "(") continue;
+    } else if (t[i] !== "(") continue;
+    const close = closeAt(t, i, "(", ")");
+    let end = i + 1;
+    for (let depth = 0; end < close - 1; end++) {
+      const c = t[end];
+      if (c === '"' || c === "'" || c === "`") end = literalEnd(t, end) - 1;
+      else if ("([{".includes(c)) depth++;
+      else if (")]}".includes(c)) depth--;
+      else if (c === "," && depth === 0) break;
+    }
+    const { name, dynamic: dyn } = nameOf(t.slice(i + 1, end), isEach);
+    const path2 = stack.map((s) => s.seg);
+    const isDescribe = m[1] === "describe" || m[1] === "suite";
+    if (dyn) dynamic.push(JSON.stringify([...path2, m[1] === "suite" ? "describe" : m[1], name]));
+    if (isEach) each.push({ key: JSON.stringify([...path2, name]), rows });
+    if (isDescribe) stack.push({ close, seg: dyn ? `<dynamic> ${name}` : name });
+    else if (!mods.some((x) => UNTRACKED.test(x)) && !dyn) {
+      const key = JSON.stringify([...path2, name]);
+      names.push(key);
+      if (!calls.has(key)) calls.set(key, t.slice(at2, close));
+    }
+  }
+  return { names, dynamic: dynamic.sort(), each, calls };
+}
+
+// src/prevalidate/js-test-names-strict.ts
 var REGEX_KW = /* @__PURE__ */ new Set([
   "return",
   "case",
@@ -23621,51 +23608,72 @@ function testNamesStrict(source) {
   }
   return { names, dynamic, focused: false };
 }
-function scanTests(source, path = "") {
-  if (isPy(path)) return pyScanTests(source);
-  const t = stripComments(source);
-  const names = [];
-  const calls = /* @__PURE__ */ new Map();
-  const dynamic = [];
-  const each = [];
-  const stack = [];
-  for (const m of t.matchAll(CALL)) {
-    const at2 = m.index;
-    if (/[.\w$]/.test(t[at2 - 1] ?? "")) continue;
-    while (stack.length && stack[stack.length - 1].close <= at2) stack.pop();
-    const mods = [...m[2].matchAll(/\w+/g)].map((x) => x[0]);
-    const isEach = mods.includes("each");
-    let i = at2 + m[0].length;
-    let rows = null;
-    if (isEach) {
-      const tableAt = i;
-      i = t[i] === "`" ? literalEnd(t, i) : closeAt(t, i, "(", ")");
-      rows = t[tableAt] === "`" ? rowsOf(t.slice(tableAt, i), true) : rowsOf(t.slice(tableAt + 1, i - 1), false);
-      while (/\s/.test(t[i] ?? "")) i++;
-      if (t[i] !== "(") continue;
-    } else if (t[i] !== "(") continue;
-    const close = closeAt(t, i, "(", ")");
-    let end = i + 1;
-    for (let depth = 0; end < close - 1; end++) {
-      const c = t[end];
-      if (c === '"' || c === "'" || c === "`") end = literalEnd(t, end) - 1;
-      else if ("([{".includes(c)) depth++;
-      else if (")]}".includes(c)) depth--;
-      else if (c === "," && depth === 0) break;
-    }
-    const { name, dynamic: dyn } = nameOf(t.slice(i + 1, end), isEach);
-    const path2 = stack.map((s) => s.seg);
-    const isDescribe = m[1] === "describe" || m[1] === "suite";
-    if (dyn) dynamic.push(JSON.stringify([...path2, m[1] === "suite" ? "describe" : m[1], name]));
-    if (isEach) each.push({ key: JSON.stringify([...path2, name]), rows });
-    if (isDescribe) stack.push({ close, seg: dyn ? `<dynamic> ${name}` : name });
-    else if (!mods.some((x) => UNTRACKED.test(x)) && !dyn) {
-      const key = JSON.stringify([...path2, name]);
-      names.push(key);
-      if (!calls.has(key)) calls.set(key, t.slice(at2, close));
-    }
+
+// src/prevalidate/assertions.ts
+var LIT = String.raw`(?:true|false|null|undefined|-?\d+(?:\.\d+)?|"[^"\n]*"|'[^'\n]*'|\x60[^\x60$\n]*\x60)`;
+var CONSTANT = [
+  new RegExp(
+    String.raw`\bexpect\s*\(\s*(${LIT})\s*\)\s*\.\s*(?:not\s*\.\s*)?(?:toBe|toEqual|toStrictEqual)\s*\(\s*\1\s*\)`,
+    "g"
+  ),
+  new RegExp(String.raw`\bexpect\s*\(\s*(?:true|1|"[^"\n]+"|'[^'\n]+')\s*\)\s*\.\s*toBeTruthy\s*\(\s*\)`, "g"),
+  new RegExp(String.raw`\bexpect\s*\(\s*(?:false|0|null|undefined|""|'')\s*\)\s*\.\s*toBeFalsy\s*\(\s*\)`, "g"),
+  new RegExp(String.raw`\bassert(?:\s*\.\s*ok)?\s*\(\s*(?:true|1|"[^"\n]+"|'[^'\n]+')\s*[,)]`, "g"),
+  new RegExp(
+    String.raw`\bassert\s*\.\s*(?:equal|strictEqual|deepEqual|deepStrictEqual)\s*\(\s*(${LIT})\s*,\s*\1\s*[,)]`,
+    "g"
+  )
+];
+var ASSERT = /\bexpect\s*\(|\bassert(?:\s*\.\s*\w+)*\s*\(|\.should\b|\bt\s*\.\s*(?:is|not|true|false|deepEqual|throws)\s*\(/g;
+var TESTS = /\b(?:it|test)(?:\s*\.\s*each\s*\([^)]*\))?\s*\(/g;
+var SKIPS = /\b(?:xit|xtest|xdescribe|fit|fdescribe)\s*\(|\.\s*(?:skip|only|todo)\b/g;
+var TRY = /\btry\s*\{/g;
+var FOCUS = /\b(?:fit|fdescribe)\s*\(|\.\s*only\b/g;
+var WEAK = /\.\s*(?:toBeTruthy|toBeDefined|toBeFalsy|toBeUndefined|toBeNull)\s*\(/g;
+var STRONG = /\.\s*(?:toBe|toEqual|toStrictEqual|toMatchObject|toContain|toHaveLength|toThrow\w*)\s*\(/g;
+var INLINE = /toMatchInlineSnapshot\s*\(\s*(`[\s\S]*?`|"[^"\n]*"|'[^'\n]*')?\s*\)/g;
+var closeOf = (text2, open) => {
+  let depth = 0;
+  for (let i = open; i < text2.length; i++) {
+    if (text2[i] === "{") depth++;
+    else if (text2[i] === "}" && --depth === 0) return i + 1;
   }
-  return { names, dynamic: dynamic.sort(), each, calls };
+  return -1;
+};
+var has = (text2, re) => new RegExp(re.source).test(text2);
+var SWALLOW_GUARD = /\bthrow\b|\bfail\s*\(/;
+var swallowingTries = (text2) => {
+  let n = 0;
+  for (const m of text2.matchAll(TRY)) {
+    const bodyEnd = closeOf(text2, m.index + m[0].length - 1);
+    if (bodyEnd < 0) continue;
+    const c = /^\s*catch\s*(?:\([^)]*\)\s*)?\{/.exec(text2.slice(bodyEnd));
+    if (c === null) continue;
+    const catchOpen = bodyEnd + c[0].length - 1;
+    const catchEnd = closeOf(text2, catchOpen);
+    if (catchEnd < 0) continue;
+    const body = text2.slice(m.index + m[0].length, bodyEnd - 1);
+    const handler = text2.slice(catchOpen + 1, catchEnd - 1);
+    if (has(body, ASSERT) && !has(handler, ASSERT) && !has(handler, SWALLOW_GUARD)) n++;
+  }
+  return n;
+};
+function textStats(source, path = "") {
+  if (isPy(path)) return pyStats(source);
+  const text2 = stripComments(source);
+  const constants = CONSTANT.reduce((n, re) => n + count(text2, re), 0);
+  const weak = count(text2, WEAK);
+  const strong = count(text2, STRONG);
+  return {
+    assertions: Math.max(0, count(text2, ASSERT) - constants),
+    tests: count(text2, TESTS),
+    constants,
+    skips: count(text2, SKIPS),
+    tries: swallowingTries(text2),
+    weak,
+    strong,
+    inline: [...text2.matchAll(INLINE)].map((m) => m[1] ?? "").sort()
+  };
 }
 function compareNames(base2, head) {
   const left = /* @__PURE__ */ new Map();
@@ -26649,7 +26657,7 @@ function verdictHeadline(label, findings, tests) {
 }
 
 // src/prevalidate/scan.ts
-var VERIFIER_VERSION = "0.1.4";
+var VERIFIER_VERSION = "0.1.6";
 var USAGE3 = [
   "lyam scan [--base <ref>] [--head <ref>] [--json] [--strict] [--touch <globs>] [--frozen <globs>]",
   "  Screens base..head with the prevalidate stages. Defaults: --head HEAD, --base its first parent.",
@@ -26694,7 +26702,8 @@ function testsLine(t) {
   if (unverified !== null) return `Tests: Unverified (${commentText(unverified.reason ?? "no reason given")}).`;
   if (t.result === "PASSED") return `Tests: passed at the head commit (${t.passedTests ?? 0} passed, 0 failed).`;
   if (t.result === "UNVERIFIED") return `Tests: Unverified (${commentText(t.reason ?? "no reason given")}).`;
-  return t.failedTests === 1 ? "Not done: 1 test fails." : `Not done: ${t.failedTests} tests fail.`;
+  const counts = t.passedTests === null ? `${t.failedTests} failed` : `${t.passedTests} passed, ${t.failedTests} failed`;
+  return `Tests: failed at the head commit (${counts}).`;
 }
 var DECLARE = /^DELETES: (\S+) - (\S.*)$/;
 var declaredDeletes = (text2) => text2.split("\n").map((l) => DECLARE.exec(l.trim())?.[1]).filter((p) => p !== void 0 && !/[*?]/.test(p));
@@ -27912,6 +27921,7 @@ var FULL_OID2 = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
 var USAGE7 = [
   "usage: lyam tally --comment <file> --head <commit> --pr <n> --now <time> --comments <file>",
   "                     [--event <file>] [--pulls <file> --details-url <url>] [--summary <file>] [--proof <file>] [--off]",
+  "                     [--repo <owner/name>] [--revert-facts <file>] [--list-reverts <file>]",
   "  Keeps this verdict in the comment's hidden history and adds the repo tally line under it (METRICS 6i).",
   "  --comments and --pulls are JSON Lines from GitHub (issue comments, closed pull requests). --off hides the line.",
   "  --proof is the proof record of --head: kept as a hidden line, counted in Details (when the tests were written)."
@@ -27923,9 +27933,11 @@ var RULE = /^<!-- lyam-rule v1 ([0-9a-f]{40}|[0-9a-f]{64}) (tests|tamper|weakene
 var CLASSES = ["same-pr", "pre-written", "no-new-tests", "no-code", "unjudged"];
 var OLD_CODES = ["old-pass", "old-fail", "old-unjudged", "old-skipped"];
 var PROOF = /^<!-- lyam-proof v1 ([0-9a-f]{40}|[0-9a-f]{64}) (same-pr|pre-written|no-new-tests|no-code|unjudged) (old-pass|old-fail|old-unjudged|old-skipped) -->$/;
+var CLOSES = /\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\b\s*(?:([\w.-]+\/[\w.-]+))?#(\d+)/gi;
 var LOGIN = /^[A-Za-z0-9-]{1,39}(\[bot\])?$/;
 var WEEK = 7 * 24 * 3600 * 1e3;
 var KEEP = 200;
+var NOTE_LINE = "Only reverts with a recorded failure count as confirmed misses; unrecorded failures may sit in the second count.";
 var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 var RULES2 = [
   { id: "tests", label: "Tests pass", action: "Have the agent run the tests before it says done, or make the order smaller" },
@@ -28043,42 +28055,143 @@ function asPull(x) {
   if (sha !== void 0 && sha !== null && typeof sha !== "string") return null;
   if (x.body !== void 0 && x.body !== null && typeof x.body !== "string") return null;
   if (x.user !== void 0 && x.user !== null && typeof x.user !== "string") return null;
+  let headSha = null;
+  const head = x.head;
+  if (head !== void 0 && head !== null) {
+    if (!isObject8(head)) return null;
+    const hs = head.sha;
+    if (hs !== void 0 && hs !== null && typeof hs !== "string") return null;
+    if (typeof hs === "string" && hs !== "") headSha = hs;
+  }
   return {
     number: x.number,
     mergedAt: x.merged_at,
     sha: sha ?? null,
+    headSha,
     body: x.body ?? "",
     user: x.user ?? null
   };
 }
+function readFacts(text2) {
+  const f = { commits: /* @__PURE__ */ new Set(), prs: /* @__PURE__ */ new Set() };
+  for (const raw of text2.split("\n")) {
+    const s = raw.trim();
+    if (s === "") continue;
+    let x;
+    try {
+      x = JSON.parse(s);
+    } catch {
+      continue;
+    }
+    if (!isObject8(x)) continue;
+    if (typeof x.failedCheck === "boolean" && typeof x.commit === "string" && FULL_OID2.test(x.commit)) {
+      if (x.failedCheck) f.commits.add(x.commit);
+      else f.commits.delete(x.commit);
+    } else if (typeof x.bugIssue === "boolean" && Number.isSafeInteger(x.pr) && x.pr >= 1) {
+      if (x.bugIssue) f.prs.add(x.pr);
+      else f.prs.delete(x.pr);
+    }
+  }
+  return f;
+}
 var notReady = (ev) => isObject8(ev.pull_request) && ev.pull_request.draft === true;
-function count3(byPr, pulls) {
-  const c = { verified: [], caught: [], notJudged: [], red: [], missed: [] };
+function entriesAt(p, byPr) {
+  const at2 = Date.parse(p.mergedAt);
+  return (byPr.get(p.number) ?? []).filter((e) => Date.parse(e.at) <= at2);
+}
+function decidingIndex(p, es) {
+  if (p.headSha === null) return es.length - 1;
+  for (let i = es.length - 1; i >= 0; i--) if (es[i].head === p.headSha) return i;
+  return -1;
+}
+function isRevert(reverting, reverted, repo) {
+  const d = Date.parse(reverting.mergedAt) - Date.parse(reverted.mergedAt);
+  if (d < 0 || d > WEEK) return false;
+  const re = /(?:^|\s)Reverts ([\w.-]+\/[\w.-]+)#(\d+)(?![0-9])/g;
+  let m;
+  while ((m = re.exec(reverting.body)) !== null) {
+    if (Number(m[2]) !== reverted.number) continue;
+    if (repo !== void 0 && m[1].toLowerCase() !== repo.toLowerCase()) continue;
+    return true;
+  }
+  return reverted.sha !== null && reverting.body.includes(`This reverts commit ${reverted.sha}`);
+}
+function closesOf(body, repo) {
+  const out = [];
+  const seen = /* @__PURE__ */ new Set();
+  CLOSES.lastIndex = 0;
+  let m;
+  while ((m = CLOSES.exec(body)) !== null) {
+    const owner = m[1];
+    if (owner !== void 0 && (repo === void 0 || owner.toLowerCase() !== repo.toLowerCase())) continue;
+    const n = Number(m[2]);
+    if (!Number.isSafeInteger(n) || n < 1 || seen.has(n)) continue;
+    seen.add(n);
+    out.push(n);
+    if (out.length >= 3) break;
+  }
+  return out;
+}
+function revertLine(reverts) {
+  const group = (list) => list.map((r) => `#${r.n} by #${r.by}`).join(", ");
+  const a = reverts.filter((r) => r.confirmed);
+  const b = reverts.filter((r) => !r.confirmed);
+  const parts = [
+    a.length > 0 ? `${a.length} after a recorded failure (${group(a)})` : "0 after a recorded failure",
+    b.length > 0 ? `${b.length} with no failure on record (${group(b)})` : "0 with no failure on record"
+  ];
+  return `Reverted within 7 days (${reverts.length}): ${parts.join("; ")}.`;
+}
+function count3(byPr, pulls, opts = {}) {
+  const c = { verified: [], caught: [], notJudged: [], red: [], redFailed: [], beforeVerdict: [], reverts: [], missed: [] };
   const merged = pulls.filter((p) => p.mergedAt !== null).sort((a, b) => a.number - b.number);
+  const first = [...byPr.values()].flat().map((e) => Date.parse(e.at)).sort((a, b) => a - b)[0];
+  const states = [];
   const done = /* @__PURE__ */ new Set();
   for (const p of merged) {
     if (done.has(p.number)) continue;
     done.add(p.number);
-    const at2 = Date.parse(p.mergedAt);
-    const es = (byPr.get(p.number) ?? []).filter((e) => Date.parse(e.at) <= at2);
-    if (es.length === 0) continue;
-    const last = es[es.length - 1];
-    if (last.state === "unverified") c.notJudged.push(p.number);
-    else if (last.state !== "verified") c.red.push(p.number);
-    else {
-      const fail2 = es.slice(0, -1).find((e) => e.state === "failed" && !e.wip);
-      if (fail2) c.caught.push({ n: p.number, failed: fail2.head, passed: last.head });
-      else c.verified.push(p.number);
-      const by = merged.find((r) => {
-        const d = Date.parse(r.mergedAt) - at2;
-        if (r.number === p.number || d < 0 || d > WEEK) return false;
-        if (new RegExp(`(^|\\s)Reverts [\\w.-]+/[\\w.-]+#${p.number}(?![0-9])`).test(r.body)) return true;
-        return p.sha !== null && r.body.includes(`This reverts commit ${p.sha}`);
-      });
-      if (by) c.missed.push({ n: p.number, by: by.number });
+    const es = entriesAt(p, byPr);
+    const idx = decidingIndex(p, es);
+    states.push({ p, state: idx < 0 ? "none" : es[idx].state, es, idx });
+  }
+  for (const s of states) {
+    if (s.state === "none") {
+      if (first !== void 0 && Date.parse(s.p.mergedAt) >= first) c.beforeVerdict.push(s.p.number);
+    } else if (s.state === "unverified") c.notJudged.push(s.p.number);
+    else if (s.state === "verified") {
+      const fail2 = s.es.slice(0, s.idx).find((e) => e.state === "failed" && !e.wip);
+      if (fail2) c.caught.push({ n: s.p.number, failed: fail2.head, passed: s.es[s.idx].head });
+      else c.verified.push(s.p.number);
+    } else {
+      c.red.push(s.p.number);
+      if (s.state === "failed") c.redFailed.push(s.p.number);
+    }
+  }
+  const good = /* @__PURE__ */ new Set([...c.verified, ...c.caught.map((k) => k.n)]);
+  const commits = opts.commits ?? /* @__PURE__ */ new Set();
+  const prs = opts.prs ?? /* @__PURE__ */ new Set();
+  for (const reverted of states) {
+    if (!good.has(reverted.p.number)) continue;
+    for (const reverting of states) {
+      if (reverting.p.number === reverted.p.number) continue;
+      if (!isRevert(reverting.p, reverted.p, opts.repo)) continue;
+      const confirmed = reverted.p.sha !== null && commits.has(reverted.p.sha) || prs.has(reverting.p.number);
+      c.reverts.push({ n: reverted.p.number, by: reverting.p.number, sha: reverted.p.sha, closes: closesOf(reverting.p.body, opts.repo), confirmed });
+      if (confirmed) c.missed.push({ n: reverted.p.number, by: reverting.p.number });
     }
   }
   return c;
+}
+function byPrOf(comments) {
+  const byPr = /* @__PURE__ */ new Map();
+  for (const c of comments) {
+    const m = /\/issues\/([0-9]+)$/.exec(c.url);
+    if (!m) continue;
+    const n = Number(m[1]);
+    byPr.set(n, [...byPr.get(n) ?? [], ...entriesOf(c.body)]);
+  }
+  return byPr;
 }
 function cutLines(byPr, rulesByPr, pulls, c) {
   const verified = new Set(c.verified);
@@ -28171,7 +28284,7 @@ function cutLines(byPr, rulesByPr, pulls, c) {
   ];
 }
 function tallyCli(args, io, cwd) {
-  const VALUES = ["comment", "head", "pr", "now", "comments", "pulls", "details-url", "summary", "event", "proof"];
+  const VALUES = ["comment", "head", "pr", "now", "comments", "pulls", "details-url", "summary", "event", "proof", "repo", "revert-facts", "list-reverts"];
   const BOOLS = ["off", "help"];
   const v = /* @__PURE__ */ new Map();
   const b = /* @__PURE__ */ new Set();
@@ -28197,6 +28310,9 @@ function tallyCli(args, io, cwd) {
     summary: v.get("summary"),
     event: v.get("event"),
     proof: v.get("proof"),
+    repo: v.get("repo"),
+    revertFacts: v.get("revert-facts"),
+    listReverts: v.get("list-reverts"),
     off: b.has("off"),
     help: b.has("help")
   });
@@ -28207,12 +28323,6 @@ function runTally(io, cwd, o) {
     return EXIT2.ok;
   }
   const usage = (why) => (io.err(`lyam: tally: ${why}`), USAGE7.forEach(io.err), EXIT2.usage);
-  if (!o.comment) return usage("--comment <file> is required");
-  if (o.head === void 0 || !FULL_OID2.test(o.head)) return usage("--head must be a full commit id (40 or 64 lowercase hex)");
-  if (o.pr === void 0 || !/^[1-9][0-9]{0,9}$/.test(o.pr)) return usage("--pr must be a positive integer");
-  if (o.now === void 0 || !TIME2.test(o.now) || Number.isNaN(Date.parse(o.now))) return usage("--now must be a UTC time YYYY-MM-DDTHH:MM:SSZ");
-  if (!o.comments) return usage("--comments <file> is required");
-  if (o.pulls !== void 0 && (o.detailsUrl === void 0 || !/^https:\/\/\S+$/.test(o.detailsUrl))) return usage("--pulls needs --details-url https://...");
   const read = (flag, p) => {
     try {
       return readFileSync11(resolve11(cwd, p), "utf8");
@@ -28221,6 +28331,37 @@ function runTally(io, cwd, o) {
       return null;
     }
   };
+  if (o.listReverts !== void 0) {
+    if (!o.comments) return usage("--comments <file> is required");
+    const ctext2 = read("comments", o.comments);
+    if (ctext2 === null) return EXIT2.usage;
+    const comments2 = jsonLines(ctext2, asComment);
+    if (typeof comments2 === "number") return io.err(`lyam: --comments line ${comments2} is not a comment record`), EXIT2.usage;
+    let pulls2 = [];
+    if (o.pulls !== void 0) {
+      const ptext = read("pulls", o.pulls);
+      if (ptext === null) return EXIT2.usage;
+      const r = jsonLines(ptext, asPull);
+      if (typeof r === "number") return io.err(`lyam: --pulls line ${r} is not a pull request record`), EXIT2.usage;
+      pulls2 = r;
+    }
+    const c = count3(byPrOf(comments2), pulls2, { repo: o.repo });
+    const rows = c.reverts.map((r) => JSON.stringify({ pr: r.n, commit: r.sha, by: r.by, closes: r.closes }));
+    try {
+      writeFileSync10(resolve11(cwd, o.listReverts), rows.length === 0 ? "" : `${rows.join("\n")}
+`);
+    } catch {
+      io.err(`lyam: cannot write --list-reverts ${o.listReverts}`);
+      return EXIT2.usage;
+    }
+    return EXIT2.ok;
+  }
+  if (!o.comment) return usage("--comment <file> is required");
+  if (o.head === void 0 || !FULL_OID2.test(o.head)) return usage("--head must be a full commit id (40 or 64 lowercase hex)");
+  if (o.pr === void 0 || !/^[1-9][0-9]{0,9}$/.test(o.pr)) return usage("--pr must be a positive integer");
+  if (o.now === void 0 || !TIME2.test(o.now) || Number.isNaN(Date.parse(o.now))) return usage("--now must be a UTC time YYYY-MM-DDTHH:MM:SSZ");
+  if (!o.comments) return usage("--comments <file> is required");
+  if (o.pulls !== void 0 && (o.detailsUrl === void 0 || !/^https:\/\/\S+$/.test(o.detailsUrl))) return usage("--pulls needs --details-url https://...");
   const text2 = read("comment", o.comment);
   const ctext = text2 === null ? null : read("comments", o.comments);
   if (text2 === null || ctext === null) return EXIT2.usage;
@@ -28311,10 +28452,25 @@ function runTally(io, cwd, o) {
   for (const [n, es] of byPr) if (n !== pr) byPr.set(n, [...es].sort((a, b) => Date.parse(a.at) - Date.parse(b.at)));
   const out = [...lines];
   if (pulls !== null && !o.off) {
-    const c = count3(byPr, pulls);
-    const checked = c.verified.length + c.caught.length + c.notJudged.length;
+    let facts = { commits: /* @__PURE__ */ new Set(), prs: /* @__PURE__ */ new Set() };
+    if (o.revertFacts !== void 0) {
+      try {
+        facts = readFacts(readFileSync11(resolve11(cwd, o.revertFacts), "utf8"));
+      } catch {
+        facts = { commits: /* @__PURE__ */ new Set(), prs: /* @__PURE__ */ new Set() };
+      }
+    }
+    const c = count3(byPr, pulls, { repo: o.repo, commits: facts.commits, prs: facts.prs });
+    const checked = c.verified.length + c.caught.length + c.notJudged.length + c.redFailed.length;
     const all = [...byPr.values()].flat().map((e) => e.at).sort();
-    const counts = `${checked} pull requests checked (${c.verified.length} verified, ${c.caught.length} caught, ${c.notJudged.length} not judged); ${c.missed.length} missed`;
+    const brackets = [
+      `${c.verified.length} verified`,
+      `${c.caught.length} caught`,
+      `${c.notJudged.length} not judged`,
+      ...c.redFailed.length > 0 ? [`${c.redFailed.length} merged while Not done`] : []
+    ].join(", ");
+    const before = c.beforeVerdict.length > 0 ? `; ${c.beforeVerdict.length} merged before a verdict` : "";
+    const counts = `${checked} pull requests checked (${brackets})${before}; ${c.missed.length} missed`;
     const since = all.length > 0 ? day(all[0]) : day(o.now);
     if (checked >= 2) out.push(`This repo since ${since}: ${counts}. [Details & receipts](${o.detailsUrl})`);
     if (o.summary !== void 0) {
@@ -28322,7 +28478,7 @@ function runTally(io, cwd, o) {
         "## lyam tally",
         `As of ${day(o.now)} (UTC). Method: lyam tally v1.`,
         "",
-        "Counts merged pull requests with a lyam verdict, since lyam's first verdict here. Caught: tests failed on a commit offered as done (open and marked ready for review), then lyam said Verified done before merge. Missed: Verified done at merge, then reverted within 7 days; a floor, because only reverts are seen.",
+        "Counts merged pull requests with a lyam verdict, since lyam's first verdict here. Caught: tests failed on a commit offered as done (open and marked ready for review), then lyam said Verified done before merge. Missed: Verified done at merge, then reverted within 7 days after a recorded failure (a check failed on the merge commit, or the revert closes an issue labelled bug). Merged while Not done: the tests failed on the merged commit. Merged before a verdict: merged after lyam's first verdict here with no verdict on the merged commit.",
         "",
         `This repo since ${since}: ${counts}.${checked < 2 ? " The line shows from 2 checked pull requests." : ""}`,
         "",
@@ -28330,7 +28486,9 @@ function runTally(io, cwd, o) {
         ...c.caught.length === 0 ? ["None so far."] : c.caught.map((k) => `- #${k.n}: tests failed on \`${k.failed.slice(0, 7)}\` (offered as done), then Verified done on \`${k.passed.slice(0, 7)}\` before merge.`),
         "",
         `Merged while lyam said Not done: ${c.red.length}`,
-        ...c.missed.length === 0 ? ["Missed: none seen."] : c.missed.map((k) => `Missed: #${k.n}, reverted by #${k.by}`),
+        `Of these, with tests failing at merge: ${c.redFailed.length}`,
+        `Merged before a verdict: ${c.beforeVerdict.length === 0 ? "none" : c.beforeVerdict.map((n) => `#${n}`).join(", ")}`,
+        ...c.reverts.length === 0 ? ["Reverted within 7 days: none seen."] : [revertLine(c.reverts), NOTE_LINE],
         "",
         ...cutLines(byPr, rulesByPr, pulls, c),
         "",
