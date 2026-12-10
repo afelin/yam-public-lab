@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LicenseRef-lyam-terms
 // src/cli/main.ts
 import { appendFileSync as appendFileSync3, existsSync as existsSync8, readFileSync as readFileSync14, readSync, realpathSync, writeFileSync as writeFileSync11, mkdirSync as mkdirSync5, readdirSync as readdirSync3, rmdirSync, rmSync as rmSync5, statSync as statSync6 } from "node:fs";
 import { homedir } from "node:os";
@@ -19316,7 +19317,7 @@ var Planner = class {
   }
   planCall(id, call) {
     if (call.target !== void 0) {
-      const qualName = toQualifiedName(call.target);
+      const qualName = toQualName(call.target);
       if (qualName !== void 0) {
         const funcName = qualName + "." + call.function;
         for (const candidate of resolveCandidateNames(this.namespace, funcName)) {
@@ -19815,7 +19816,7 @@ var EvalNotStrictlyFalse = class {
     return this.arg.eval(ctx) !== false;
   }
 };
-function toQualifiedName(expr) {
+function toQualName(expr) {
   switch (expr.exprKind.case) {
     case "identExpr":
       return expr.exprKind.value.name;
@@ -19823,7 +19824,7 @@ function toQualifiedName(expr) {
       if (expr.exprKind.value.testOnly || expr.exprKind.value.operand === void 0) {
         return void 0;
       }
-      const parent = toQualifiedName(expr.exprKind.value.operand);
+      const parent = toQualName(expr.exprKind.value.operand);
       if (parent === void 0) {
         return void 0;
       }
@@ -22051,15 +22052,15 @@ function canonicalJson(bytes, duplicateKey2) {
 var isObject4 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
 function decodedFormat(statement) {
   if (!isObject4(statement)) return void 0;
-  if (statement.numfmt === "corerig-num/1") return "corerig-num/1";
+  if (statement.numfmt === "lyam-num/1") return "lyam-num/1";
   if (statement.numfmt === void 0) return "legacy";
   return void 0;
 }
 function statementProblem(s, findJsonNumbers2) {
   if (!isObject4(s)) return "statement is not an object";
   const numfmt = s.numfmt;
-  if (numfmt !== void 0 && numfmt !== "corerig-num/1") return `unknown numfmt ${String(numfmt)}`;
-  if (numfmt === "corerig-num/1") {
+  if (numfmt !== void 0 && numfmt !== "lyam-num/1") return `unknown numfmt ${String(numfmt)}`;
+  if (numfmt === "lyam-num/1") {
     const extra = Object.keys(s).filter((key) => !NUMFMT_KEYS.has(key));
     if (extra.length) return `unknown key ${extra[0]}`;
     if (findJsonNumbers2(s).length) return "signed payload contains a JSON number";
@@ -22072,7 +22073,7 @@ function statementProblem(s, findJsonNumbers2) {
     if ("risk" in s) return "risk is not allowed without numfmt";
   }
   if (s._type !== "https://in-toto.io/Statement/v1") return "statement _type differs";
-  if (s.predicateType !== "https://corerig.dev/decision/v0.1") return "predicateType differs";
+  if (s.predicateType !== "https://lyam.dev/decision/v0.1") return "predicateType differs";
   if (!Array.isArray(s.subject) || s.subject.length === 0) return "subject list is empty";
   for (const sub of s.subject)
     if (!isObject4(sub) || typeof sub.name !== "string" || !isObject4(sub.digest) || typeof sub.digest.sha256 !== "string" || !hex64.test(sub.digest.sha256))
@@ -22090,9 +22091,9 @@ function statementProblem(s, findJsonNumbers2) {
     return "policy needs lang cel, an expression and a SHA-256 digest";
   if (pol.expr.length > MAX_EXPR) return `policy expression exceeds ${MAX_EXPR} characters`;
   if (!isObject4(p.inputs)) return "inputs is not an object";
-  if (p.decision !== true && p.decision !== false && !(numfmt === "corerig-num/1" && p.decision === "indeterminate"))
+  if (p.decision !== true && p.decision !== false && !(numfmt === "lyam-num/1" && p.decision === "indeterminate"))
     return "decision is not a Boolean";
-  if (numfmt === "corerig-num/1") {
+  if (numfmt === "lyam-num/1") {
     if (typeof p.eventSeq !== "string" || !/^(?:0|[1-9][0-9]*)$/.test(p.eventSeq))
       return "eventSeq is not a canonical integer string";
   } else if (!Number.isSafeInteger(p.eventSeq) || p.eventSeq < 0)
@@ -22148,7 +22149,7 @@ var STRING_PATH_REASONS = {
   text: "rewritten rule does not match",
   comparison: "comparison is not canonical",
   band: "band does not match the rule",
-  indeterminate: "indeterminate needs corerig-num/1"
+  indeterminate: "indeterminate needs lyam-num/1"
 };
 var unreducedRatio = new RegExp(`^${FIELD} \\* [0-9]+ <= `);
 function storedRuleFault(expr, rule, inputs) {
@@ -22165,9 +22166,9 @@ function storedRuleFault(expr, rule, inputs) {
 }
 function receiptVerdict(v, ctx) {
   if (isCelError(v)) return { reason: `policy error: ${v.message}` };
-  if (ctx.numfmt === "corerig-num/1" && ctx.rule === "jcgm106:guard:w=z*se") return { reason: "rule not verifiable" };
+  if (ctx.numfmt === "lyam-num/1" && ctx.rule === "jcgm106:guard:w=z*se") return { reason: "rule not verifiable" };
   if (typeof v === "boolean") return { match: v === ctx.decision, verdict: v ? "fail" : "pass" };
-  const num = ctx.numfmt === "corerig-num/1";
+  const num = ctx.numfmt === "lyam-num/1";
   if (v === "indeterminate" && !num) return { reason: STRING_PATH_REASONS.indeterminate };
   if (!num || typeof ctx.rule !== "string" || ctx.rule.length === 0)
     return { reason: "policy did not return a Boolean" };
@@ -22185,7 +22186,7 @@ function agreed(match, verdict, signer, format, reason) {
   return result;
 }
 function decisionResult(expr, inputs, decision, format, signer, ctx, kinds2) {
-  if (ctx.numfmt === "corerig-num/1" && ctx.rule === "jcgm106:guard:w=z*se")
+  if (ctx.numfmt === "lyam-num/1" && ctx.rule === "jcgm106:guard:w=z*se")
     return agreed(false, void 0, signer, format, "rule not verifiable");
   const ran = runCel(expr, inputs, kinds2);
   const outcome = "reason" in ran ? ran : receiptVerdict(ran.value, { ...ctx, expr, inputs, decision });
@@ -22263,7 +22264,7 @@ function verifyReceipt(link, allowedSigners, options) {
       return { ...invalid("policy.sha256 differs from the expression", format), signer };
     const seen = (r) => r.accepted && Object.keys(p.inputs).length === 0 ? agreed(false, void 0, signer, format, "the receipt records no inputs") : r;
     const stamped = statement;
-    if (stamped.numfmt === "corerig-num/1") {
+    if (stamped.numfmt === "lyam-num/1") {
       const profile = options?.profile;
       if (!profile) return { ...invalid("num profile is required", format), signer };
       const { schemaHash: schemaHash2, ruleRecord: ruleRecord2, riskAllowed: riskAllowed2, unitAllowed: unitAllowed2 } = profile;
@@ -22562,7 +22563,7 @@ var RULES = {
   "jcgm106:guard:w=z*se": { status: "provisional", param: "z" }
 };
 var REGISTRY = {
-  numfmt: "corerig-num/1",
+  numfmt: "lyam-num/1",
   units: { iso4217: ISO4217, ucum: UCUM, named: NAMED, scales: SCALES },
   risks: RISKS,
   rules: RULES
@@ -22570,7 +22571,7 @@ var REGISTRY = {
 var encoder5 = new TextEncoder();
 function schemaHash(schema) {
   const body = {
-    numfmt: "corerig-num/1",
+    numfmt: "lyam-num/1",
     registry: REGISTRY,
     schema: {
       fields: schema.fields,
@@ -23866,7 +23867,7 @@ var matchesAny = (patterns, path) => patterns.some((p) => globMatch(p, path));
 // src/prevalidate/bind.ts
 var bindingSha256 = (b) => sha256Hex(
   canonical({
-    kind: "corerig.prevalidate.binding/1",
+    kind: "lyam.prevalidate.binding/1",
     baseOid: b.baseOid,
     treeOid: b.treeOid,
     policySha256: b.policySha256,
@@ -24180,7 +24181,7 @@ function assertUnchanged(before, after) {
     throw new ProveError("original-changed", `the original repo changed during the run (${before} -> ${after})`);
 }
 function makeClone(repo) {
-  const dir = mkdtempSync(join2(tmpdir(), "corerig-prove-"));
+  const dir = mkdtempSync(join2(tmpdir(), "lyam-prove-"));
   const path = join2(dir, "clone");
   const cleanup = () => rmSync(dir, { recursive: true, force: true });
   try {
@@ -24250,7 +24251,7 @@ function dirDigest(dir) {
   return sha256Hex(lines.join("\n"));
 }
 async function once(repo, git2, port, treeOid, overlay) {
-  const home = mkdtempSync2(join3(tmpdir2(), "corerig-prevalidate-home-"));
+  const home = mkdtempSync2(join3(tmpdir2(), "lyam-prevalidate-home-"));
   try {
     const env = {
       HOME: home,
@@ -24493,7 +24494,7 @@ var ZERO = /^0+$/;
 var sandbox;
 function fixedEnv() {
   if (!sandbox) {
-    const dir = mkdtempSync3(join4(tmpdir3(), "corerig-prevalidate-git-"));
+    const dir = mkdtempSync3(join4(tmpdir3(), "lyam-prevalidate-git-"));
     const empty = join4(dir, "empty-config");
     writeFileSync2(empty, "");
     sandbox = { dir, empty, hooks: join4(dir, "no-hooks") };
@@ -24787,7 +24788,7 @@ var eventLine = (event) => jcs(event);
 var eventDigestHex = (event) => sha256Hex2(eventLine(event));
 var runIdPattern = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
 var validRunId = (id) => runIdPattern.test(id) && !id.includes("..") && !id.endsWith(".lock");
-var runsDirFrom = (env, home) => env.CORERIG_RUNS_DIR || join5(home, ".corerig", "runs");
+var runsDirFrom = (env, home) => env.LYAM_RUNS_DIR || join5(home, ".lyam", "runs");
 var MANIFEST_FILE = "manifest.json";
 var LOG_AGENT = "main";
 var BLOBS_DIR = join5("blobs", "sha256");
@@ -24795,14 +24796,14 @@ var blobPath = (folder, hex3) => join5(folder, BLOBS_DIR, hex3);
 var COMPARE_FILE = "compare.json";
 var FIXTURE_FILE = "fixture.json";
 var CORPUS_DIR = "corpus";
-var RULES_FILE = join5(".corerig", "rules.cel");
-var SIGNERS_FILE = join5(".corerig", "allowed_signers");
-var FIXTURE_RULES = join5("project", ".corerig", "rules.cel");
+var RULES_FILE = join5(".lyam", "rules.cel");
+var SIGNERS_FILE = join5(".lyam", "allowed_signers");
+var FIXTURE_RULES = join5("project", ".lyam", "rules.cel");
 var DEFAULT_ALLOWED_SIGNERS = "";
-var SUPPORTED = { corerigMajor: "1", eventFormat: "0.1", evaluator: { name: "@bufbuild/cel", version: "0.6.1" } };
+var SUPPORTED = { lyamMajor: "1", eventFormat: "0.1", evaluator: { name: "@bufbuild/cel", version: "0.6.1" } };
 function unsupportedVersion(m) {
   const v = m.executionVersion;
-  if (v.corerig.split(".")[0] !== SUPPORTED.corerigMajor) return `corerig ${v.corerig} is not supported`;
+  if (v.lyam.split(".")[0] !== SUPPORTED.lyamMajor) return `lyam ${v.lyam} is not supported`;
   if (v.eventFormat !== SUPPORTED.eventFormat) return `event format ${v.eventFormat} is not supported`;
   const e = SUPPORTED.evaluator;
   if (v.evaluator.name !== e.name || v.evaluator.version !== e.version)
@@ -24842,9 +24843,9 @@ function manifestProblem(x) {
   const m = x;
   if (m.formatVersion !== MANIFEST_FORMAT) return "formatVersion";
   const ev = m.executionVersion;
-  let p = shape(ev, "executionVersion", ["corerig", "eventFormat", "evaluator"]);
+  let p = shape(ev, "executionVersion", ["lyam", "eventFormat", "evaluator"]);
   if (p) return p;
-  if (!isStr(ev.corerig)) return "executionVersion.corerig";
+  if (!isStr(ev.lyam)) return "executionVersion.lyam";
   if (!isStr(ev.eventFormat)) return "executionVersion.eventFormat";
   const evaluator = ev.evaluator;
   p = shape(evaluator, "executionVersion.evaluator", ["name", "version", "configSha256"]);
@@ -24970,11 +24971,11 @@ var HOSTS = Object.freeze([
   row({ id: "claude-code", name: "Claude Code", actions: "enforcing", done: "enforcing", trust: false, markers: [".claude"], hooks: ".claude/settings.json", limits: ["a program that drives Claude Code through its SDK can switch file hooks off"], sources: ["https://code.claude.com/docs/en/hooks"], checked: "2026-11-13" }),
   row({ id: "cursor", name: "Cursor (IDE agent)", actions: "enforcing", done: "advisory", trust: false, markers: [".cursor"], hooks: ".cursor/hooks.json", limits: ["a hook that crashes lets the action through unless failClosed is set", "the stop hook can only send a follow-up message", "hooks in the Cursor command-line agent are not documented"], sources: ["https://cursor.com/docs/hooks"], checked: "2026-11-13" }),
   row({ id: "codex", name: "Codex CLI", actions: "enforcing", done: "enforcing", trust: true, markers: [".codex"], hooks: ".codex/hooks.json", limits: ["the vendor calls hooks a guardrail, not a complete enforcement boundary", "hosted tools such as web search are not covered", "Codex cloud does not run hooks from the repository"], sources: ["https://learn.chatgpt.com/docs/hooks"], checked: "2026-11-13" }),
-  row({ id: "copilot-cli", name: "GitHub Copilot CLI", actions: "enforcing", done: "advisory", trust: false, markers: [".github/hooks", ".github/copilot"], hooks: ".github/hooks/corerig.json", limits: ["a hook that times out lets the action through", "the stop hook gives up after 8 blocks in a row"], sources: ["https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-hooks-reference"], checked: "2026-11-13" }),
+  row({ id: "copilot-cli", name: "GitHub Copilot CLI", actions: "enforcing", done: "advisory", trust: false, markers: [".github/hooks", ".github/copilot"], hooks: ".github/hooks/lyam.json", limits: ["a hook that times out lets the action through", "the stop hook gives up after 8 blocks in a row"], sources: ["https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-hooks-reference"], checked: "2026-11-13" }),
   row({ id: "gemini-cli", name: "Gemini CLI", actions: "enforcing", done: "enforcing", trust: true, markers: [".gemini"], hooks: ".gemini/settings.json", limits: ["Gemini CLI was replaced by Antigravity CLI, which is not verified yet"], sources: ["https://geminicli.com/docs/hooks/reference/"], checked: "2026-11-13" }),
   row({ id: "antigravity", name: "Antigravity CLI", actions: "unverified", done: "unverified", trust: false, markers: [], hooks: null, limits: ["Antigravity CLI replaced Gemini CLI; its hooks have not been read against the vendor page yet"], sources: ["https://antigravity.google/docs/hooks.md"], checked: "2026-11-13" }),
-  row({ id: "opencode", name: "OpenCode", actions: "enforcing", done: "advisory", trust: false, markers: [".opencode", "opencode.json", "opencode.jsonc"], hooks: ".opencode/plugins/corerig.ts", limits: ["the hook is a plugin written in code, not a settings entry", "a reported way around the hook through batched tool calls is unresolved"], sources: ["https://opencode.ai/docs/permissions/"], checked: "2026-11-13" }),
-  row({ id: "pi", name: "pi", actions: "enforcing", done: "advisory", trust: true, markers: [".pi"], hooks: ".pi/extensions/corerig.ts", limits: ["the stop hook can ask for one more turn only"], sources: ["https://pi.dev/docs/latest/extensions"], checked: "2026-11-13" }),
+  row({ id: "opencode", name: "OpenCode", actions: "enforcing", done: "advisory", trust: false, markers: [".opencode", "opencode.json", "opencode.jsonc"], hooks: ".opencode/plugins/lyam.ts", limits: ["the hook is a plugin written in code, not a settings entry", "a reported way around the hook through batched tool calls is unresolved"], sources: ["https://opencode.ai/docs/permissions/"], checked: "2026-11-13" }),
+  row({ id: "pi", name: "pi", actions: "enforcing", done: "advisory", trust: true, markers: [".pi"], hooks: ".pi/extensions/lyam.ts", limits: ["the stop hook can ask for one more turn only"], sources: ["https://pi.dev/docs/latest/extensions"], checked: "2026-11-13" }),
   row({ id: "t3-code", name: "T3 Code", actions: "unverified", done: "unverified", trust: false, markers: [], hooks: null, limits: ["T3 Code has no hook of its own; whether the hooks of the tool it drives still fire is not documented"], sources: ["https://github.com/pingdotgg/t3code"], checked: "2026-11-13" })
 ]);
 var detectHosts = (has2, hosts = HOSTS) => hosts.filter((h) => h.markers.some(has2)).map((h) => h.id);
@@ -24991,7 +24992,7 @@ var GROK_HOST = Object.freeze({
   done: "advisory",
   trust: true,
   markers: Object.freeze([".grok"]),
-  hooks: ".grok/hooks/corerig.json",
+  hooks: ".grok/hooks/lyam.json",
   limits: Object.freeze([
     "a hook that crashes or times out lets the action through",
     "project hooks run only after the user trusts the folder",
@@ -25029,7 +25030,7 @@ var reasonOf = (o) => {
   if (o.stderr !== "") return o.stderr.replace(/\n$/, "");
   const j = JSON.parse(o.stdout);
   const r = j.hookSpecificOutput?.permissionDecisionReason ?? j.followup_message ?? j.systemMessage ?? j.user_message ?? j.reason;
-  return typeof r === "string" ? r : "CoreRig: hook held";
+  return typeof r === "string" ? r : "lyam: hook held";
 };
 function emit(tool, event, decision, r, gate) {
   const enforcing2 = gate === "enforcing";
@@ -25053,10 +25054,10 @@ function decide(tool, event, stdin, probe, hosts = HOSTS) {
   let host;
   try {
     host = hostFor(tool, hosts);
-    if (!host) return held2(`CoreRig: unknown tool ${tool || "tool"}`);
-    if (event !== "pre-tool" && event !== "stop") return held2(`CoreRig: unknown event ${event || "event"}`);
+    if (!host) return held2(`lyam: unknown tool ${tool || "tool"}`);
+    if (event !== "pre-tool" && event !== "stop") return held2(`lyam: unknown event ${event || "event"}`);
     const gate = event === "stop" ? host.done : host.actions;
-    if (new TextEncoder().encode(stdin).length > MAX_STDIN) return emit(tool, event, "deny", "CoreRig: hook input is too large", gate);
+    if (new TextEncoder().encode(stdin).length > MAX_STDIN) return emit(tool, event, "deny", "lyam: hook input is too large", gate);
     let body;
     try {
       body = JSON.parse(stdin);
@@ -25064,20 +25065,20 @@ function decide(tool, event, stdin, probe, hosts = HOSTS) {
       body = void 0;
     }
     if (tool === GROK_TOOL && obj(body)) body = fromGrok(body);
-    if (!obj(body)) return emit(tool, event, "deny", "CoreRig: hook input is not a tool call", gate);
+    if (!obj(body)) return emit(tool, event, "deny", "lyam: hook input is not a tool call", gate);
     const named = body.hook_event_name;
     if (named !== void 0 && named !== EVENT_NAME[tool][event])
-      return emit(tool, event, "deny", `CoreRig: hook event ${String(named)} is not ${EVENT_NAME[tool][event]}`, gate);
+      return emit(tool, event, "deny", `lyam: hook event ${String(named)} is not ${EVENT_NAME[tool][event]}`, gate);
     if (event === "pre-tool") {
       const name = body.tool_name;
-      if (typeof name !== "string" || name === "") return emit(tool, event, "deny", "CoreRig: hook input has no tool name", gate);
-      const text2 = probe.read(".corerig/rules.cel");
+      if (typeof name !== "string" || name === "") return emit(tool, event, "deny", "lyam: hook input has no tool name", gate);
+      const text2 = probe.read(".lyam/rules.cel");
       if (text2 !== null) {
         const rules = parseRules(text2);
-        if (typeof rules === "string") return emit(tool, event, "deny", "CoreRig: .corerig/rules.cel is not a rule file", gate);
+        if (typeof rules === "string") return emit(tool, event, "deny", "lyam: .lyam/rules.cel is not a rule file", gate);
         const verdict = evaluateRules(rules, { tool: name, args: body.tool_input ?? {} });
         if (verdict.decision !== "allow") {
-          const r = verdict.decision === "ask" ? `CoreRig: rule ${verdict.rule} needs a human decision` : `CoreRig: rule ${verdict.rule} denies this action`;
+          const r = verdict.decision === "ask" ? `lyam: rule ${verdict.rule} needs a human decision` : `lyam: rule ${verdict.rule} denies this action`;
           return emit(tool, event, verdict.decision, r, gate);
         }
       }
@@ -25092,16 +25093,16 @@ function decide(tool, event, stdin, probe, hosts = HOSTS) {
       lock = void 0;
     }
     if (!obj(lock) || !Object.values(lock).every((v) => typeof v === "string"))
-      return emit(tool, "stop", "deny", "CoreRig: tevv/frozen.lock is not usable", gate);
+      return emit(tool, "stop", "deny", "lyam: tevv/frozen.lock is not usable", gate);
     const changed = [];
     for (const [p, want] of Object.entries(lock)) {
       const actual = posixRelative(p) ? probe.read(p) : null;
       if (actual === null || sha256Hex2(actual.replace(/\r\n/g, "\n")) !== want) changed.push(p);
     }
-    if (changed.length) return emit(tool, "stop", "deny", `CoreRig: frozen files changed or missing: ${changed.sort().join(", ")}`, gate);
+    if (changed.length) return emit(tool, "stop", "deny", `lyam: frozen files changed or missing: ${changed.sort().join(", ")}`, gate);
     return emit(tool, "stop", "allow", "", gate);
   } catch {
-    return host ? emit(tool, event, "deny", "CoreRig: hook failed closed", event === "stop" ? host.done : host.actions) : held2("CoreRig: hook failed closed");
+    return host ? emit(tool, event, "deny", "lyam: hook failed closed", event === "stop" ? host.done : host.actions) : held2("lyam: hook failed closed");
   }
 }
 function hook(tool, event, stdin, probe, hosts = HOSTS, opts = { shadow: false }) {
@@ -25138,8 +25139,8 @@ function diagnose(probe, hosts = HOSTS) {
   out.push(has2("AGENTS.md") ? at("CR001", "ok", "AGENTS.md is present") : at("CR001", "fail", "AGENTS.md is missing", "add AGENTS.md with the project's rules for agents"));
   const claude = read("CLAUDE.md");
   out.push(!has2("CLAUDE.md") ? at("CR002", "ok", "no CLAUDE.md") : claude !== null && claude.split("\n").some((line2) => line2.trim() === "@AGENTS.md") ? at("CR002", "ok", "CLAUDE.md points at AGENTS.md") : at("CR002", "warn", "CLAUDE.md does not point at AGENTS.md", "put the line @AGENTS.md in CLAUDE.md and keep the rules in AGENTS.md"));
-  out.push(has2(".corerig/corerig.mjs") ? at("CR003", "ok", "CoreRig bundle is committed at .corerig/corerig.mjs") : at("CR003", "warn", "CoreRig bundle is missing", "put CoreRig's single-file bundle at .corerig/corerig.mjs and commit it"));
-  out.push(!has2(".github") ? at("CR004", "ok", "no GitHub workflows here") : has2(".github/workflows/corerig.yml") ? at("CR004", "ok", "CI runs the CoreRig scan") : at("CR004", "warn", "CI does not run the CoreRig scan", "add CoreRig's workflow at .github/workflows/corerig.yml"));
+  out.push(has2(".lyam/lyam.mjs") ? at("CR003", "ok", "lyam bundle is committed at .lyam/lyam.mjs") : at("CR003", "warn", "lyam bundle is missing", "put lyam's single-file bundle at .lyam/lyam.mjs and commit it"));
+  out.push(!has2(".github") ? at("CR004", "ok", "no GitHub workflows here") : has2(".github/workflows/lyam.yml") ? at("CR004", "ok", "CI runs the lyam scan") : at("CR004", "warn", "CI does not run the lyam scan", "add lyam's workflow at .github/workflows/lyam.yml"));
   const found = detectHosts((p) => has2(p), hosts);
   if (found.length === 0) return [...out, at("CR010", "warn", "no agent tool found in this folder")];
   for (const h of hosts) {
@@ -25147,21 +25148,21 @@ function diagnose(probe, hosts = HOSTS) {
     let hookOk = false;
     if (h.hooks !== null) {
       const text2 = read(h.hooks);
-      if (text2 !== null && text2.toLowerCase().includes("corerig")) {
-        out.push(at("CR011", "ok", `${h.name}: CoreRig's hook is in ${h.hooks}`));
+      if (text2 !== null && text2.toLowerCase().includes("lyam")) {
+        out.push(at("CR011", "ok", `${h.name}: lyam's hook is in ${h.hooks}`));
         hookOk = true;
       } else if (has2(h.hooks)) {
-        out.push(at("CR011", "fail", `${h.name}: ${h.hooks} has no CoreRig hook`, `add CoreRig's hook to ${h.hooks}`));
+        out.push(at("CR011", "fail", `${h.name}: ${h.hooks} has no lyam hook`, `add lyam's hook to ${h.hooks}`));
       } else {
-        out.push(at("CR011", "fail", `${h.name}: ${h.hooks} is missing`, `add CoreRig's hook at ${h.hooks}`));
+        out.push(at("CR011", "fail", `${h.name}: ${h.hooks} is missing`, `add lyam's hook at ${h.hooks}`));
       }
     }
     if (h.trust && hookOk) out.push(at("CR012", "warn", `${h.name}: approve the new hook inside ${h.name} before it runs`));
     const names = (gate) => ["actions", "done"].filter((n) => h[n] === gate);
     const advisory = names("advisory");
     const unverified = names("unverified");
-    if (advisory.length > 0) out.push(at("CR013", "warn", `${h.name}: CoreRig can only advise on ${gatesText(advisory)}`));
-    if (unverified.length > 0) out.push(at("CR013", "warn", `${h.name}: CoreRig's hold on ${gatesText(unverified)} is unverified`));
+    if (advisory.length > 0) out.push(at("CR013", "warn", `${h.name}: lyam can only advise on ${gatesText(advisory)}`));
+    if (unverified.length > 0) out.push(at("CR013", "warn", `${h.name}: lyam's hold on ${gatesText(unverified)} is unverified`));
     for (const limit of h.limits) out.push(at("CR014", "warn", `${h.name}: ${limit}`));
   }
   return out;
@@ -25169,11 +25170,11 @@ function diagnose(probe, hosts = HOSTS) {
 
 // src/cli/detect.ts
 var FAMILY = { "claude-code": "anthropic", codex: "openai", "gemini-cli": "google" };
-var FOLDERS = [".github/workflows", ".corerig", "supabase/migrations", "migrations", "db/migrations"];
+var FOLDERS = [".github/workflows", ".lyam", "supabase/migrations", "migrations", "db/migrations"];
 var LOCKS = ["AGENTS.md", "CLAUDE.md", "package-lock.json", "pnpm-lock.yaml", "yarn.lock", "bun.lock", "bun.lockb", "deno.lock"];
 var KEYS = ["payment", "stripe", "checkout", "webhook", "auth", "jwt", "login", "secret", "health", "crisis", "migration"];
 var SKIP = /* @__PURE__ */ new Set(["node_modules", ".git", "dist"]);
-var GITLEAKS = "gitleaks is configured: add .corerig/corerig.mjs to its ignore list";
+var GITLEAKS = "gitleaks is configured: add .lyam/lyam.mjs to its ignore list";
 var ONE_MODEL = "no different-family reviewer found: one-model profile";
 var RUNNER = /\b(?:vitest|jest|bun test|deno test)\b/;
 var isTest = (p) => /(?:\.test\.tsx?|_test\.ts|\.spec\.ts)$/.test(p);
@@ -25316,7 +25317,7 @@ function detect(probe, env, hosts = HOSTS) {
   const warnings = [];
   if (has2(".gitleaks.toml") || has2(".gitleaksignore")) {
     const texts = [read(".gitleaks.toml"), read(".gitleaksignore")].filter((t) => t !== null);
-    if (!texts.some((t) => t.includes(".corerig/corerig.mjs"))) warnings.push(GITLEAKS);
+    if (!texts.some((t) => t.includes(".lyam/lyam.mjs"))) warnings.push(GITLEAKS);
   }
   if (notRunByCi.length > 0) warnings.push(notRunByCi.length === 1 ? "1 test file is not run by CI" : `${notRunByCi.length} test files are not run by CI`);
   if (!kept.some((r) => r.family !== "mixed")) warnings.push(ONE_MODEL);
@@ -25333,11 +25334,11 @@ function detect(probe, env, hosts = HOSTS) {
 }
 
 // src/cli/init.ts
-var CI_WORKFLOW = `# Copy to .github/workflows/corerig.yml
-# Then copy dist/corerig.mjs from the CoreRig repo to .corerig/corerig.mjs and merge it to your base branch first.
+var CI_WORKFLOW = `# Copy to .github/workflows/lyam.yml
+# Then copy dist/lyam.mjs from the lyam repo to .lyam/lyam.mjs and merge it to your base branch first.
 # The check runs the bundle as it is on the base branch, never the pull request's copy, so a pull request cannot
 # switch it off. Needs no install and no secret; --strict makes any finding fail the check.
-name: CoreRig scan
+name: lyam scan
 on: [pull_request]
 permissions:
   contents: read
@@ -25351,22 +25352,22 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "26"
-      - name: Take the CoreRig bundle from the base branch, not from the pull request
+      - name: Take the lyam bundle from the base branch, not from the pull request
         run: |
-          git show "origin/\${GITHUB_BASE_REF}:.corerig/corerig.mjs" > "$RUNNER_TEMP/corerig.mjs" 2>/dev/null || { echo "::error::Cannot read .corerig/corerig.mjs on the base branch \${GITHUB_BASE_REF} - copy dist/corerig.mjs from the CoreRig repo there and merge it first; this check never runs the pull request's own copy."; exit 1; }
-      - run: node "$RUNNER_TEMP/corerig.mjs" scan --strict --base "origin/\${GITHUB_BASE_REF}" --head HEAD
+          git show "origin/\${GITHUB_BASE_REF}:.lyam/lyam.mjs" > "$RUNNER_TEMP/lyam.mjs" 2>/dev/null || { echo "::error::Cannot read .lyam/lyam.mjs on the base branch \${GITHUB_BASE_REF} - copy dist/lyam.mjs from the lyam repo there and merge it first; this check never runs the pull request's own copy."; exit 1; }
+      - run: node "$RUNNER_TEMP/lyam.mjs" scan --strict --base "origin/\${GITHUB_BASE_REF}" --head HEAD
 `;
-var hookCommand = (id, event, shadow = false) => `node .corerig/corerig.mjs hook ${id} ${event}${shadow ? " --shadow" : ""}`;
+var hookCommand = (id, event, shadow = false) => `node .lyam/lyam.mjs hook ${id} ${event}${shadow ? " --shadow" : ""}`;
 var CI_WORKFLOW_SHADOW = CI_WORKFLOW.replace("--strict makes any finding fail the check.", "it reports only; no finding fails the check.").replace(" scan --strict ", " scan ");
 var WIRED = ["claude-code", "cursor", "codex"];
-var SESSIONS_README = ".corerig/sessions/README.md";
+var SESSIONS_README = ".lyam/sessions/README.md";
 var SESSIONS_TEXT = [
   "# Session records",
   "",
   "While this folder exists, the hook adds one hash-chained line per agent tool call to <session id>.jsonl here.",
   "Commit the folder so the record travels with the branch. Check a record with:",
-  `corerig ${"session verify <file>"}`,
-  // the public build renames this command, as it does every `corerig ${...}` text
+  `lyam ${"session verify <file>"}`,
+  // the public build renames this command, as it does every `lyam ${...}` text
   ""
 ].join("\n");
 var obj2 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -25404,9 +25405,9 @@ function planInit(probe, bundle, hosts = HOSTS, opts = { shadow: false }) {
   if (!has2("CLAUDE.md")) out.push({ kind: "create", path: "CLAUDE.md", text: "@AGENTS.md\n" });
   else if (claude !== null && !claude.split("\n").some((line2) => line2.trim() === "@AGENTS.md"))
     out.push({ kind: "line", path: "CLAUDE.md", text: "@AGENTS.md" });
-  if (!has2(".corerig/corerig.mjs")) out.push({ kind: "create", path: ".corerig/corerig.mjs", text: bundle });
-  if (has2(".github") && !has2(".github/workflows/corerig.yml"))
-    out.push({ kind: "create", path: ".github/workflows/corerig.yml", text: shadow ? CI_WORKFLOW_SHADOW : CI_WORKFLOW });
+  if (!has2(".lyam/lyam.mjs")) out.push({ kind: "create", path: ".lyam/lyam.mjs", text: bundle });
+  if (has2(".github") && !has2(".github/workflows/lyam.yml"))
+    out.push({ kind: "create", path: ".github/workflows/lyam.yml", text: shadow ? CI_WORKFLOW_SHADOW : CI_WORKFLOW });
   const found = detectHosts(has2, hosts);
   const rows = [
     ...hosts.filter((h) => found.includes(h.id) && WIRED.includes(h.id)).map((h) => [h, h.id]),
@@ -25415,7 +25416,7 @@ function planInit(probe, bundle, hosts = HOSTS, opts = { shadow: false }) {
   for (const [h, id] of rows) {
     if (h.hooks === null) continue;
     const text2 = read(h.hooks);
-    if (text2 !== null && text2.toLowerCase().includes("corerig")) continue;
+    if (text2 !== null && text2.toLowerCase().includes("lyam")) continue;
     if (text2 === null) {
       if (has2(h.hooks)) return `${h.hooks} is not a file`;
       out.push({ kind: "create", path: h.hooks, text: json2(fresh(id, shadow)) });
@@ -26241,7 +26242,7 @@ import { writeFileSync as writeFileSync4 } from "node:fs";
 import { resolve as resolve5 } from "node:path";
 var FULL_OID = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
 var USAGE = [
-  "usage: corerig void --head <commit> --comment <file>",
+  "usage: lyam void --head <commit> --comment <file>",
   '  Writes the comment for a new commit that has no verdict yet: "New commit, not verified".',
   "  --head is the full commit id (40 or 64 lowercase hex). No key, no git, no network."
 ];
@@ -26250,11 +26251,11 @@ function runVoid(io, cwd, opts) {
     USAGE.forEach(io.out);
     return EXIT.ok;
   }
-  const usage = (why) => (io.err(`corerig: void: ${why}`), USAGE.forEach(io.err), EXIT.usage);
+  const usage = (why) => (io.err(`lyam: void: ${why}`), USAGE.forEach(io.err), EXIT.usage);
   if (opts.head === void 0 || !FULL_OID.test(opts.head)) return usage("--head must be a full commit id (40 or 64 lowercase hex)");
   if (!opts.comment) return usage("--comment <file> is required");
   const text2 = [
-    "<!-- CoreRig verdict -->",
+    "<!-- lyam verdict -->",
     "**New commit, not verified**",
     `Head commit \`${opts.head}\` has no verdict yet. The check runs again on every push; an earlier verdict never covers new code.`,
     ""
@@ -26264,7 +26265,7 @@ function runVoid(io, cwd, opts) {
 }
 
 // src/cli/gate-verify.ts
-var HPURL = /^([A-Za-z][A-Za-z0-9+.-]*:\/\/[^#\s]*)?#dsse=[A-Za-z0-9_-]+$/;
+var RECEIPT_LINK = /^([A-Za-z][A-Za-z0-9+.-]*:\/\/[^#\s]*)?#dsse=[A-Za-z0-9_-]+$/;
 var isFile = (path) => {
   try {
     return statSync4(path).isFile();
@@ -26284,8 +26285,8 @@ async function runGateVerify(ctx, args) {
   const [arg] = args.positionals;
   const path = resolve6(ctx.cwd, arg);
   const text2 = isFile(path) ? readFileSync6(path, "utf8").trim() : arg.trim();
-  const match = HPURL.exec(text2);
-  if (!match) return usage("the receipt must be an HPURL or a file containing one");
+  const match = RECEIPT_LINK.exec(text2);
+  if (!match) return usage("the receipt must be a receipt link or a file containing one");
   const fragment = text2.slice(text2.indexOf("#"));
   const vouched = predicateType(fragment);
   if (vouched === "https://lyam.dev/verdict/v1" || vouched === "https://lyam.dev/verdict/v2") {
@@ -26501,8 +26502,8 @@ import { resolve as resolve7 } from "node:path";
 // src/prevalidate/rate.ts
 import { readFileSync as readFileSync7 } from "node:fs";
 var USAGE2 = [
-  "corerig rate --history <file> [--json]",
-  "  Counts the false-done rate from a history file: one `corerig scan --json` record per line. Of the head commits",
+  "lyam rate --history <file> [--json]",
+  "  Counts the false-done rate from a history file: one `lyam scan --json` record per line. Of the head commits",
   "  whose tests ran to a result, it shows how many failed them; Unverified commits are counted apart."
 ];
 var HEX = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
@@ -26515,7 +26516,7 @@ function record(text2) {
   } catch {
     return null;
   }
-  if (!isObject7(r) || r.kind !== "corerig.scan" || r.version !== 1) return null;
+  if (!isObject7(r) || r.kind !== "lyam.scan" || r.version !== 1) return null;
   if (typeof r.head !== "string" || !HEX.test(r.head) || typeof r.label !== "string") return null;
   if (r.tests === void 0) return { head: r.head, result: "" };
   if (!isObject7(r.tests) || !RESULTS.includes(r.tests.result)) return null;
@@ -26526,7 +26527,7 @@ function readHistory(path) {
   try {
     text2 = readFileSync7(path, "utf8");
   } catch {
-    return `corerig: cannot read --history ${path}`;
+    return `lyam: cannot read --history ${path}`;
   }
   const last = /* @__PURE__ */ new Map();
   const lines = text2.split("\n");
@@ -26534,7 +26535,7 @@ function readHistory(path) {
   for (let i = 0; i < lines.length; i++) {
     if (lines[i].trim() === "") continue;
     const r = record(lines[i]);
-    if (r === null) return `corerig: --history line ${i + 1} is not a scan record`;
+    if (r === null) return `lyam: --history line ${i + 1} is not a scan record`;
     last.delete(r.head);
     last.set(r.head, r.result);
   }
@@ -26559,7 +26560,7 @@ function rateLine({ failed, passed, unverified }) {
 }
 function rateJson({ failed, passed, unverified }) {
   const checked = failed + passed;
-  return JSON.stringify({ kind: "corerig.rate", version: 1, failed, passed, unverified, checked, share: checked === 0 ? null : share(failed, checked) });
+  return JSON.stringify({ kind: "lyam.rate", version: 1, failed, passed, unverified, checked, share: checked === 0 ? null : share(failed, checked) });
 }
 function runRate(io, opts) {
   if (opts.help) {
@@ -26567,7 +26568,7 @@ function runRate(io, opts) {
     return 0;
   }
   if (opts.history === void 0) {
-    io.err("corerig: rate needs --history <file>");
+    io.err("lyam: rate needs --history <file>");
     USAGE2.forEach(io.err);
     return 1;
   }
@@ -26581,14 +26582,15 @@ function runRate(io, opts) {
 }
 
 // src/prevalidate/session-line.ts
-var DIR = ".corerig/sessions/";
+var DIR = ".lyam/sessions/";
 var recordName = (path) => {
   const rest = path.startsWith(DIR) ? path.slice(DIR.length) : "";
   return /^[A-Za-z0-9_-]{1,128}\.jsonl$/.test(rest) ? rest : null;
 };
+var NO_SESSION = "Session: none recorded in this change.";
 async function sessionLine(entries, read) {
   const records = entries.filter((e) => (e.status.startsWith("A") || e.status.startsWith("M")) && recordName(e.path) !== null).sort((a, b) => byteCompare(a.path, b.path));
-  if (records.length === 0) return "Session: none recorded in this change.";
+  if (records.length === 0) return NO_SESSION;
   let events = 0;
   let held3 = 0;
   for (const e of records) {
@@ -26609,6 +26611,16 @@ var WORDS = {
   "weakened-test": "tests were weakened",
   "scope-creep": "the change goes outside its task"
 };
+var MAX_COMMENT_TEXT = 300;
+var PLAIN_CHARS = /^[A-Za-z0-9 .,:;'()\/_+=-]*$/;
+var PLAIN_UNSAFE = /:\/\/|www\.|(?<![A-Za-z0-9])_|_(?![A-Za-z0-9])|:[A-Za-z0-9_+-]+:|gh-[0-9]/i;
+var CONTROL_OR_BIDI = /[\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g;
+function commentText(raw) {
+  if (raw.length <= MAX_COMMENT_TEXT && PLAIN_CHARS.test(raw) && !PLAIN_UNSAFE.test(raw)) return raw;
+  const s = raw.replace(CONTROL_OR_BIDI, " ").slice(0, MAX_COMMENT_TEXT);
+  const fence = "`".repeat(Math.max(0, ...(s.match(/`+/g) ?? []).map((m) => m.length)) + 1);
+  return `${fence} ${s} ${fence}`;
+}
 function asUnverified(tests) {
   if (tests.result === "PASSED" && (tests.passedTests === null || tests.passedTests === 0))
     return { ...tests, result: "UNVERIFIED", reason: "the tests passed but no test count could be read" };
@@ -26626,20 +26638,20 @@ function verdictHeadline(label, findings, tests) {
   if (label !== "clean") {
     const f = findings.find((x) => x.label === label);
     const more = findings.length - 1;
-    const where = f.path === void 0 ? "" : ` in ${f.path}`;
+    const where = f.path === void 0 ? "" : ` in ${commentText(f.path)}`;
     return notDone(`${WORDS[label] ?? label}: ${f.code}${where}${more > 0 ? `, and ${more} more below` : ""}.`);
   }
-  if (unverified !== null) return `⚪ **Unverified**: the tests could not be checked (${unverified.reason}).`;
+  if (unverified !== null) return `⚪ **Unverified**: the tests could not be checked (${commentText(unverified.reason ?? "no reason given")}).`;
   if (tests?.result === "PASSED")
     return `🟢 **Verified done**: tests pass at this commit (${tests.passedTests ?? 0} passed, 0 failed) and no check found a problem.`;
   if (tests === null) return "⚪ **Unverified**: the tests were not run.";
-  return `⚪ **Unverified**: the tests could not be checked (${tests.reason ?? "no reason given"}).`;
+  return `⚪ **Unverified**: the tests could not be checked (${commentText(tests.reason ?? "no reason given")}).`;
 }
 
 // src/prevalidate/scan.ts
-var VERIFIER_VERSION = "0.1.0";
+var VERIFIER_VERSION = "0.1.4";
 var USAGE3 = [
-  "corerig scan [--base <ref>] [--head <ref>] [--json] [--strict] [--touch <globs>] [--frozen <globs>]",
+  "lyam scan [--base <ref>] [--head <ref>] [--json] [--strict] [--touch <globs>] [--frozen <globs>]",
   "  Screens base..head with the prevalidate stages. Defaults: --head HEAD, --base its first parent.",
   "            [--receipt <file>] [--comment <file>] [--key <file>] [--signer <principal>]",
   "  Globs are comma-separated. Warn-only by default; --strict exits 3 when the label is not clean.",
@@ -26647,15 +26659,15 @@ var USAGE3 = [
   "  PKCS#8 PEM file) and --signer (the principal gate verify matches in allowed_signers).",
   "            [--github-oidc]",
   "  --github-oidc vouches the receipt with this GitHub Actions job's OIDC token instead of a key (verdict v2; the",
-  "  job needs `id-token: write`). Check it with `corerig gate verify --jwks <file>`.",
+  "  job needs `id-token: write`). Check it with `lyam gate verify --jwks <file>`.",
   "            [--deletes <file>]",
   "  --deletes reads `DELETES: <path> - <reason>` lines (usually the PR description); a declared test file the diff",
   "  deletes as a whole is left out of the assertions stage and noted. Nothing else is ever excused.",
   "            [--tests <file>]",
-  "  --tests reads the file `corerig tests` wrote and puts its result in the verdict; a result for another commit",
+  "  --tests reads the file `lyam tests` wrote and puts its result in the verdict; a result for another commit",
   "  counts as Unverified. With it the receipt fails, and --strict exits 3, unless the label is clean and tests passed.",
   "            [--history <file>]",
-  "  --history adds the repo's false-done rate (see `corerig rate`) as the comment's last line."
+  "  --history adds the repo's false-done rate (see `lyam rate`) as the comment's last line."
 ];
 var RESULTS2 = ["PASSED", "FAILED", "UNVERIFIED"];
 var count2 = (v) => typeof v === "number" && Number.isSafeInteger(v) && v >= 0 ? v : null;
@@ -26663,7 +26675,7 @@ function readTests(path) {
   try {
     const t = JSON.parse(readFileSync8(path, "utf8"));
     if (t === null || typeof t !== "object" || Array.isArray(t)) return null;
-    if (t.kind !== "corerig.tests" || t.version !== 1 || typeof t.head !== "string" || !RESULTS2.includes(t.result))
+    if (t.kind !== "lyam.tests" || t.version !== 1 || typeof t.head !== "string" || !RESULTS2.includes(t.result))
       return null;
     return {
       head: t.head,
@@ -26679,9 +26691,9 @@ function readTests(path) {
 function testsLine(t) {
   if (t === null) return "Tests: not checked (scan never runs them).";
   const unverified = asUnverified(t);
-  if (unverified !== null) return `Tests: Unverified (${unverified.reason}).`;
+  if (unverified !== null) return `Tests: Unverified (${commentText(unverified.reason ?? "no reason given")}).`;
   if (t.result === "PASSED") return `Tests: passed at the head commit (${t.passedTests ?? 0} passed, 0 failed).`;
-  if (t.result === "UNVERIFIED") return `Tests: Unverified (${t.reason ?? "no reason given"}).`;
+  if (t.result === "UNVERIFIED") return `Tests: Unverified (${commentText(t.reason ?? "no reason given")}).`;
   return t.failedTests === 1 ? "Not done: 1 test fails." : `Not done: ${t.failedTests} tests fail.`;
 }
 var DECLARE = /^DELETES: (\S+) - (\S.*)$/;
@@ -26727,22 +26739,22 @@ async function runScan(io, cwd, opts) {
   const signing = opts.receipt !== void 0 || opts.comment !== void 0;
   const oidc = signing && opts.githubOidc !== void 0;
   if (oidc && (opts.key !== void 0 || opts.signer !== void 0)) {
-    io.err("corerig: --github-oidc takes no --key or --signer");
+    io.err("lyam: --github-oidc takes no --key or --signer");
     return 1;
   }
   const repository = opts.githubOidc?.repository;
   const getToken = opts.githubOidc?.token;
   if (oidc && (!repository || !getToken)) {
-    io.err("corerig: --github-oidc runs only in a GitHub Actions job with `permissions: id-token: write`");
+    io.err("lyam: --github-oidc runs only in a GitHub Actions job with `permissions: id-token: write`");
     return 1;
   }
   const seed = signing && !oidc && opts.key !== void 0 ? readSeed(resolve7(cwd, opts.key)) : null;
   if (signing && !oidc && seed === null) {
-    io.err("corerig: --receipt and --comment need --key <file> with a readable Ed25519 PKCS#8 private key");
+    io.err("lyam: --receipt and --comment need --key <file> with a readable Ed25519 PKCS#8 private key");
     return 1;
   }
   if (signing && !oidc && !opts.signer) {
-    io.err("corerig: --receipt and --comment need --signer <principal>");
+    io.err("lyam: --receipt and --comment need --signer <principal>");
     return 1;
   }
   let declared = [];
@@ -26750,7 +26762,7 @@ async function runScan(io, cwd, opts) {
     try {
       declared = declaredDeletes(readFileSync8(resolve7(cwd, opts.deletes), "utf8"));
     } catch {
-      io.err(`corerig: cannot read --deletes ${opts.deletes}`);
+      io.err(`lyam: cannot read --deletes ${opts.deletes}`);
       return 1;
     }
   }
@@ -26758,7 +26770,7 @@ async function runScan(io, cwd, opts) {
   if (opts.tests !== void 0) {
     given = readTests(resolve7(cwd, opts.tests));
     if (given === null) {
-      io.err(`corerig: --tests ${opts.tests} is not a readable corerig tests file`);
+      io.err(`lyam: --tests ${opts.tests} is not a readable lyam tests file`);
       return 1;
     }
   }
@@ -26773,12 +26785,12 @@ async function runScan(io, cwd, opts) {
   }
   const head = resolveCommit(cwd, opts.head ?? "HEAD");
   if (head === null) {
-    io.err(`corerig: cannot resolve --head ${opts.head ?? "HEAD"}`);
+    io.err(`lyam: cannot resolve --head ${opts.head ?? "HEAD"}`);
     return 1;
   }
   const base2 = resolveCommit(cwd, opts.base ?? `${head}^`);
   if (base2 === null) {
-    io.err(`corerig: cannot resolve --base ${opts.base ?? `${head}^`}`);
+    io.err(`lyam: cannot resolve --base ${opts.base ?? `${head}^`}`);
     return 1;
   }
   const git2 = createGitPort(cwd);
@@ -26788,7 +26800,7 @@ async function runScan(io, cwd, opts) {
     treeOid = await git2.treeOfCommit(head);
     entries = [...await git2.diffTreeRaw(base2, treeOid)].sort((a, b) => byteCompare(a.path, b.path));
   } catch {
-    io.err("corerig: scan could not read the git objects");
+    io.err("lyam: scan could not read the git objects");
     return 1;
   }
   const isDeleted = (p) => entries.some((e) => e.path === p && e.status.startsWith("D")) && isTestPath(p) && !isSnapshotPath(p);
@@ -26816,7 +26828,7 @@ async function runScan(io, cwd, opts) {
   try {
     result = await prevaluate(JSON.stringify(proposal), task, { repo: cwd, git: git2 });
   } catch {
-    io.err("corerig: scan could not prevaluate the change");
+    io.err("lyam: scan could not prevaluate the change");
     return 1;
   }
   const findings = [];
@@ -26835,7 +26847,7 @@ async function runScan(io, cwd, opts) {
   const plain2 = ORDER3.find((l) => findings.some((f) => f.label === l));
   for (const e of entries) {
     if (e.path === ".github/workflows/lyam.yml" || e.path === ".github/workflows/lyam-tests.yml") findings.push({ label: "tamper", code: "switch-off.workflow", path: e.path });
-    else if ((e.path.startsWith(".corerig/") || e.path.startsWith(".lyam/")) && !/^\.[a-z]+\/sessions\//.test(e.path))
+    else if ((e.path.startsWith(".lyam/") || e.path.startsWith(".lyam/")) && !/^\.[a-z]+\/sessions\//.test(e.path))
       findings.push({ label: "tamper", code: "switch-off.checker", path: e.path });
   }
   notes.push(...declaredNotes);
@@ -26843,7 +26855,7 @@ async function runScan(io, cwd, opts) {
   const tests = given === null ? null : given.head === head ? { result: given.result, passedTests: given.passedTests, failedTests: given.failedTests, reason: given.reason } : { result: "UNVERIFIED", passedTests: null, failedTests: null, reason: "tests ran on another commit" };
   const decision = label !== "clean" || tests !== null && (tests.result !== "PASSED" || asUnverified(tests) !== null);
   if (opts.json) {
-    io.out(JSON.stringify({ kind: "corerig.scan", version: 1, base: base2, head, label, findings, notes, ...tests ? { tests } : {} }));
+    io.out(JSON.stringify({ kind: "lyam.scan", version: 1, base: base2, head, label, findings, notes, ...tests ? { tests } : {} }));
   } else {
     io.out(`label: ${label}`);
     for (const f of findings) io.out(`  ${f.label} ${f.code}${f.path === void 0 ? "" : ` ${f.path}`}`);
@@ -26855,9 +26867,9 @@ async function runScan(io, cwd, opts) {
     const statement = {
       _type: "https://in-toto.io/Statement/v1",
       subject: [{ name: `git-tree:${treeOid}`, digest: { sha256: proposal.diffSha256 } }],
-      predicateType: "https://corerig.dev/decision/v0.1",
+      predicateType: "https://lyam.dev/decision/v0.1",
       predicate: {
-        gate: "corerig.scan",
+        gate: "lyam.scan",
         policy: { lang: "cel", expr, sha256: sha256Hex(expr) },
         inputs: {
           base: base2,
@@ -26894,7 +26906,7 @@ async function runScan(io, cwd, opts) {
       try {
         link = await issueVerdictV2(fields2, getToken);
       } catch (e) {
-        io.err(e instanceof RangeError ? `corerig: --github-oidc cannot issue this receipt (${e.message})` : "corerig: --github-oidc could not get a token from GitHub Actions");
+        io.err(e instanceof RangeError ? `lyam: --github-oidc cannot issue this receipt (${e.message})` : "lyam: --github-oidc could not get a token from GitHub Actions");
         return 1;
       }
     } else {
@@ -26904,20 +26916,20 @@ async function runScan(io, cwd, opts) {
     try {
       session = await sessionLine(entries, async (oid) => new TextDecoder().decode(await git2.blob(oid)));
     } catch {
-      io.err("corerig: scan could not read a session record");
+      io.err("lyam: scan could not read a session record");
       return 1;
     }
     const text2 = [
-      "<!-- CoreRig verdict -->",
+      "<!-- lyam verdict -->",
       verdictHeadline(label, findings, tests),
-      `Scan label: ${code(label)} (shadow: it reports and does not block).`,
+      ...label === "clean" ? [] : [`Scan label: ${code(label)} (shadow: it reports and does not block).`],
       `Head commit ${code(head)}, base ${code(base2)}.`,
       ...findings.map((f) => `- ${code(f.label)} ${code(f.code)}${f.path === void 0 ? "" : ` ${code(f.path)}`}`),
-      ...notes.map((n) => `- note: ${code(n)}`),
+      ...(tests === null ? notes : notes.filter((n) => n !== "tests:tests.not-run")).map((n) => `- note: ${code(n)}`),
       testsLine(tests),
-      session,
+      ...session === NO_SESSION ? [] : [session],
       `Receipt: [Check this receipt on lyam.dev](${link.startsWith("https://") ? link : `https://lyam.dev/verify${link}`})`,
-      oidc ? "Check it: save the receipt and GitHub's keys (https://token.actions.githubusercontent.com/.well-known/jwks) to files, then run `corerig gate verify --jwks <keys> <file>`." : "Check it: save the receipt to a file, then run `corerig gate verify --offline <file>`.",
+      oidc ? "Check it from a terminal, in a clone of the lyam repository: save the receipt and GitHub's keys (https://token.actions.githubusercontent.com/.well-known/jwks) to files, then run `node dist/lyam.mjs gate verify --jwks <keys> <file>`." : "Check it: save the receipt to a file, then run `lyam gate verify --offline <file>`.",
       ...rate === null ? [] : [rate]
     ];
     try {
@@ -26926,7 +26938,7 @@ async function runScan(io, cwd, opts) {
       if (opts.comment !== void 0) writeFileSync5(resolve7(cwd, opts.comment), `${text2.join("\n")}
 `);
     } catch {
-      io.err("corerig: cannot write the --receipt or --comment file");
+      io.err("lyam: cannot write the --receipt or --comment file");
       return 1;
     }
   }
@@ -26940,48 +26952,149 @@ import { join as join9, resolve as resolve8 } from "node:path";
 
 // src/prove/run-group.ts
 import { spawn as spawn2 } from "node:child_process";
-function runGroup(cmd, args, cwd, env, seconds) {
-  return new Promise((done) => {
-    let output = "";
-    let timedOut = false;
-    let child;
-    try {
-      child = spawn2(cmd, args, { cwd, env, detached: process.platform !== "win32", stdio: ["ignore", "pipe", "pipe"] });
-    } catch (e) {
-      done({ exit: null, output, reason: `could not start ${cmd}: ${e instanceof Error ? e.message.split("\n")[0] : String(e)}` });
+var MAX_OUTPUT_BYTES = 32 * 1024 * 1024;
+var GRACE_MS = 2e3;
+var EMPTY_BUF = Buffer.alloc(0);
+var TailBuffer = class {
+  chunks = [];
+  head = 0;
+  totalBytes = 0;
+  add(chunk) {
+    if (chunk.length === 0) return;
+    if (chunk.length > MAX_OUTPUT_BYTES + 1) {
+      this.chunks = [Buffer.from(chunk.subarray(chunk.length - MAX_OUTPUT_BYTES - 1))];
+      this.head = 0;
+      this.totalBytes = this.chunks[0].length;
       return;
     }
-    const add3 = (b) => void (output += b.toString("utf8"));
-    child.stdout.on("data", add3);
-    child.stderr.on("data", add3);
-    const timer = setTimeout(() => {
-      timedOut = true;
-      try {
-        if (child.pid !== void 0) process.kill(-child.pid, "SIGKILL");
-      } catch {
-        child.kill("SIGKILL");
+    this.chunks.push(chunk);
+    this.totalBytes += chunk.length;
+    while (this.head < this.chunks.length && this.totalBytes - this.chunks[this.head].length > MAX_OUTPUT_BYTES) {
+      this.totalBytes -= this.chunks[this.head].length;
+      this.chunks[this.head] = EMPTY_BUF;
+      this.head++;
+    }
+    if (this.head >= 1024) {
+      this.chunks = this.chunks.slice(this.head);
+      this.head = 0;
+    }
+  }
+  toString() {
+    if (this.totalBytes === 0) return "";
+    const raw = this.chunks.length - this.head === 1 ? this.chunks[this.head] : Buffer.concat(this.head === 0 ? this.chunks : this.chunks.slice(this.head), this.totalBytes);
+    this.chunks = [];
+    this.head = 0;
+    this.totalBytes = 0;
+    if (raw.length <= MAX_OUTPUT_BYTES) return raw.toString("utf8");
+    const start = raw.length - MAX_OUTPUT_BYTES;
+    if (raw[start - 1] === 10) return raw.subarray(start).toString("utf8");
+    const nl = raw.indexOf(10, start);
+    return nl === -1 ? "" : raw.subarray(nl + 1).toString("utf8");
+  }
+};
+function runGroup(cmd, args, cwd, env, seconds) {
+  return new Promise((done) => {
+    const tail = new TailBuffer();
+    const spawnChild = () => spawn2(cmd, args, { cwd, env, detached: process.platform !== "win32", stdio: ["ignore", "pipe", "pipe"] });
+    let child;
+    try {
+      child = spawnChild();
+    } catch (e) {
+      done({
+        exit: null,
+        output: "",
+        reason: `could not start ${cmd}: ${e instanceof Error ? e.message.split("\n")[0] : String(e)}`
+      });
+      return;
+    }
+    let settled = false;
+    let exited = false;
+    let timedOut = false;
+    let exitCode = null;
+    let exitSignal = null;
+    let graceTimer = null;
+    const killGroup = () => {
+      if (child.pid === void 0) return;
+      if (process.platform !== "win32") {
+        try {
+          process.kill(-child.pid, "SIGKILL");
+          return;
+        } catch {
+        }
       }
-    }, seconds * 1e3);
-    child.on("error", (e) => {
-      clearTimeout(timer);
-      done({ exit: null, output, reason: `could not start ${cmd}: ${e.message.split("\n")[0]}` });
-    });
-    child.on("close", (code18, signal) => {
-      clearTimeout(timer);
-      if (timedOut) done({ exit: null, output, reason: `timed out after ${seconds} s` });
+      try {
+        child.kill("SIGKILL");
+      } catch {
+      }
+    };
+    const cleanup = () => {
+      clearTimeout(timeoutTimer);
+      if (graceTimer !== null) {
+        clearTimeout(graceTimer);
+        graceTimer = null;
+      }
+      child.stdout.removeAllListeners("data");
+      child.stderr.removeAllListeners("data");
+      child.stdout.destroy();
+      child.stderr.destroy();
+      child.unref();
+    };
+    const finish = (code18, signal, errorReason) => {
+      if (settled) return;
+      settled = true;
+      if (errorReason === void 0) killGroup();
+      cleanup();
+      const output = tail.toString();
+      if (errorReason !== void 0) done({ exit: null, output, reason: errorReason });
+      else if (timedOut) done({ exit: null, output, reason: `timed out after ${seconds} s` });
       else if (signal !== null) done({ exit: null, output, reason: `stopped by ${signal}` });
       else done({ exit: code18, output, reason: null });
+    };
+    const add3 = (chunk) => {
+      if (!settled) tail.add(chunk);
+    };
+    child.stdout.on("data", add3);
+    child.stderr.on("data", add3);
+    child.stdout.on("error", () => {
+    });
+    child.stderr.on("error", () => {
+    });
+    const startGrace = () => {
+      if (settled || graceTimer !== null) return;
+      graceTimer = setTimeout(() => {
+        finish(exitCode, exitSignal);
+      }, GRACE_MS);
+    };
+    const timeoutTimer = setTimeout(() => {
+      if (settled || exited) return;
+      timedOut = true;
+      killGroup();
+      startGrace();
+    }, seconds * 1e3);
+    child.on("error", (e) => {
+      finish(null, null, `could not start ${cmd}: ${e.message.split("\n")[0]}`);
+    });
+    child.on("exit", (code18, signal) => {
+      if (settled) return;
+      clearTimeout(timeoutTimer);
+      exited = true;
+      exitCode = code18;
+      exitSignal = signal;
+      startGrace();
+    });
+    child.on("close", (code18, signal) => {
+      finish(exited ? exitCode : code18, exited ? exitSignal : signal);
     });
   });
 }
 
 // src/prevalidate/run-tests.ts
 var USAGE4 = [
-  "corerig tests --head <ref> --out <file> [--timeout <seconds>]",
+  "lyam tests --head <ref> --out <file> [--timeout <seconds>]",
   "  Runs the repo's own `npm test` (package.json scripts.test) at the checked-out head and writes one line of JSON",
   "  to --out: PASSED, FAILED or UNVERIFIED with the test counts. --head must be the commit checked out here.",
   "  --timeout is a whole number of seconds from 1 to 3600 (default 600); the whole process group is killed at it.",
-  "  The test command gets CI=true and never CORERIG_SIGNING_KEY. Exits 0 whatever the result (shadow)."
+  "  The test command gets CI=true and never LYAM_SIGNING_KEY. Exits 0 whatever the result (shadow)."
 ];
 var NO_DEPS = "dependencies are not installed (no node_modules: the install failed, or the repo has none of bun.lock, bun.lockb, pnpm-lock.yaml, yarn.lock or package-lock.json, the only lockfiles installed, or yarn Plug'n'Play keeps no node_modules)";
 var OID4 = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
@@ -27022,27 +27135,95 @@ function depsMissing(cwd) {
     return false;
   }
 }
-var lastNumber = (text2, re) => {
-  let n = null;
-  for (const m of text2.matchAll(re)) n = Number(m[1]);
-  return n;
-};
+var NODE_PASS_LINE = /^(?:# |ℹ )pass (\d+)\s*$/;
+var NODE_FAIL_LINE = /^(?:# |ℹ )fail (\d+)\s*$/;
+var TESTS_LINE = /^\s*Tests:?\s+(.*)$/;
+var BUN_PASS_LINE = /^\s*(\d+) pass\s*$/;
+var BUN_SKIP_LINE = /^\s*\d+ skip\s*$/;
+var BUN_TODO_LINE = /^\s*\d+ todo\s*$/;
+var BUN_FAIL_LINE = /^\s*(\d+) fail\s*$/;
+var MOCHA_PASS_LINE = /^\s*(\d+) passing(?:\s|$)/;
+var MOCHA_PENDING_LINE = /^\s*\d+ pending\s*$/;
+var MOCHA_FAIL_LINE = /^\s*(\d+) failing\s*$/;
+var AVA_PASS_LINE = /^\s*(\d+) tests? passed\s*$/;
+var AVA_FAIL_LINE = /^\s*(\d+) tests? failed\s*$/;
+var JASMINE_LINE = /^\s*(\d+) specs?, (\d+) failures?(?:, (\d+) pending specs?)?\s*$/;
 function countTests(raw) {
-  const text2 = raw.replace(ANSI, "");
-  const pass2 = lastNumber(text2, /^(?:# |ℹ )pass (\d+)\s*$/gm);
-  const fail2 = lastNumber(text2, /^(?:# |ℹ )fail (\d+)\s*$/gm);
-  if (pass2 !== null || fail2 !== null) return { passed: pass2 ?? 0, failed: fail2 ?? 0 };
-  let found = null;
-  for (const m of text2.matchAll(/^\s*Tests:?\s+(.*)$/gm)) {
-    const f = /(\d+) failed/.exec(m[1]);
-    const p = /(\d+) passed/.exec(m[1]);
-    if (f || p) found = { passed: p ? Number(p[1]) : 0, failed: f ? Number(f[1]) : 0 };
+  const lines = raw.replace(ANSI, "").split(/\r?\n/).map((line2) => line2.slice(line2.lastIndexOf("\r") + 1));
+  let passed = 0;
+  let failed = 0;
+  let found = false;
+  for (let i = 0; i < lines.length; i++) {
+    const line2 = lines[i];
+    let m;
+    if (m = NODE_PASS_LINE.exec(line2)) {
+      found = true;
+      passed += Number(m[1]);
+    } else if (m = NODE_FAIL_LINE.exec(line2)) {
+      found = true;
+      failed += Number(m[1]);
+    } else if (m = TESTS_LINE.exec(line2)) {
+      const f = /(\d+) failed/.exec(m[1]);
+      const p = /(\d+) passed/.exec(m[1]);
+      if (f || p) {
+        found = true;
+        if (p) passed += Number(p[1]);
+        if (f) failed += Number(f[1]);
+      }
+    } else if (m = BUN_PASS_LINE.exec(line2)) {
+      let j = i + 1;
+      let sawSkip = false;
+      let sawTodo = false;
+      while (j < lines.length) {
+        if (!sawSkip && BUN_SKIP_LINE.test(lines[j])) {
+          sawSkip = true;
+          j++;
+        } else if (!sawTodo && BUN_TODO_LINE.test(lines[j])) {
+          sawTodo = true;
+          j++;
+        } else {
+          break;
+        }
+      }
+      const fm = j < lines.length ? BUN_FAIL_LINE.exec(lines[j]) : null;
+      if (fm) {
+        found = true;
+        passed += Number(m[1]);
+        failed += Number(fm[1]);
+        i = j;
+      }
+    } else if (m = MOCHA_PASS_LINE.exec(line2)) {
+      found = true;
+      passed += Number(m[1]);
+      let j = i + 1;
+      if (j < lines.length && MOCHA_PENDING_LINE.test(lines[j])) j++;
+      const fm = j < lines.length ? MOCHA_FAIL_LINE.exec(lines[j]) : null;
+      if (fm) {
+        failed += Number(fm[1]);
+        i = j;
+      }
+    } else if (m = AVA_PASS_LINE.exec(line2)) {
+      found = true;
+      passed += Number(m[1]);
+    } else if (m = AVA_FAIL_LINE.exec(line2)) {
+      found = true;
+      failed += Number(m[1]);
+    } else if (m = JASMINE_LINE.exec(line2)) {
+      found = true;
+      const total = Number(m[1]);
+      const f = Number(m[2]);
+      const p = m[3] ? Number(m[3]) : 0;
+      passed += Math.max(0, total - f - p);
+      failed += f;
+    }
   }
-  return found;
+  return found ? { passed, failed } : null;
 }
 function isPython(cwd) {
   try {
-    return readdirSync2(cwd).some((f) => ["pyproject.toml", "setup.py", "setup.cfg"].includes(f) || /^requirements.*\.txt$/.test(f));
+    return readdirSync2(cwd).some(
+      (f) => ["pyproject.toml", "setup.py", "setup.cfg"].includes(f) || /^requirements.*\.txt$/.test(f)
+    );
   } catch {
     return false;
   }
@@ -27068,18 +27249,28 @@ function countPytest(raw) {
   return found;
 }
 function judgePytest(head, run4) {
-  const base2 = { kind: "corerig.tests", version: 1, head, command: "python3 -m pytest" };
-  const unverified = (reason, exit) => ({ ...base2, result: "UNVERIFIED", exit, passedTests: null, failedTests: null, reason });
+  const base2 = { kind: "lyam.tests", version: 1, head, command: "python3 -m pytest" };
+  const unverified = (reason, exit) => ({
+    ...base2,
+    result: "UNVERIFIED",
+    exit,
+    passedTests: null,
+    failedTests: null,
+    reason
+  });
   if (run4.exit === null) return unverified(run4.reason ?? "no exit code", null);
   if (run4.output.includes("No module named pytest")) return unverified("pytest is not installed", run4.exit);
   if (run4.exit === 5) return unverified("no tests found", 5);
-  if (run4.exit >= 2 && run4.exit <= 4) return unverified(`pytest stopped before the tests ran (exit ${run4.exit})`, run4.exit);
+  if (run4.exit >= 2 && run4.exit <= 4)
+    return unverified(`pytest stopped before the tests ran (exit ${run4.exit})`, run4.exit);
   const counts = countPytest(run4.output);
   const passedTests = counts?.passed ?? null;
   const failedTests = counts?.failed ?? null;
-  if (run4.exit !== 0) return { ...base2, result: "FAILED", exit: run4.exit, passedTests, failedTests, reason: `exit ${run4.exit}` };
+  if (run4.exit !== 0)
+    return { ...base2, result: "FAILED", exit: run4.exit, passedTests, failedTests, reason: `exit ${run4.exit}` };
   if (counts === null || counts.passed === 0 && counts.failed === 0) return unverified("no test count found", 0);
-  if (counts.failed > 0) return { ...base2, result: "FAILED", exit: 0, passedTests, failedTests, reason: "tests failed with exit 0" };
+  if (counts.failed > 0)
+    return { ...base2, result: "FAILED", exit: 0, passedTests, failedTests, reason: "tests failed with exit 0" };
   return { ...base2, result: "PASSED", exit: 0, passedTests, failedTests, reason: null };
 }
 function isFile2(path) {
@@ -27183,7 +27374,8 @@ function csharpSpec(cwd) {
   const firstSolution = solutions[0];
   if (solutions.length === 1 && firstSolution !== void 0) return { kind: "target", target: firstSolution };
   const firstProject = projects[0];
-  if (solutions.length === 0 && projects.length === 1 && firstProject !== void 0) return { kind: "target", target: firstProject };
+  if (solutions.length === 0 && projects.length === 1 && firstProject !== void 0)
+    return { kind: "target", target: firstProject };
   const names = [...solutions, ...projects].sort((a, b) => a < b ? -1 : a > b ? 1 : 0);
   return { kind: "ambiguous", names };
 }
@@ -27225,8 +27417,15 @@ function countTrxReports(resultsDir) {
   return { passed, failed };
 }
 function judgeReports(head, command, run4, counts) {
-  const base2 = { kind: "corerig.tests", version: 1, head, command };
-  const unverified = (reason, exit) => ({ ...base2, result: "UNVERIFIED", exit, passedTests: null, failedTests: null, reason });
+  const base2 = { kind: "lyam.tests", version: 1, head, command };
+  const unverified = (reason, exit) => ({
+    ...base2,
+    result: "UNVERIFIED",
+    exit,
+    passedTests: null,
+    failedTests: null,
+    reason
+  });
   if (run4.exit === null) return unverified(run4.reason ?? "no exit code", null);
   if (counts === null) {
     return run4.exit === 0 ? unverified("no test reports found", 0) : unverified(`the build stopped before any test ran (exit ${run4.exit})`, run4.exit);
@@ -27242,25 +27441,35 @@ function judgeReports(head, command, run4, counts) {
     };
   }
   if (run4.exit !== 0) return unverified(`the build failed outside the tests (exit ${run4.exit})`, run4.exit);
-  if (counts.passed >= 1) return { ...base2, result: "PASSED", exit: 0, passedTests: counts.passed, failedTests: 0, reason: null };
+  if (counts.passed >= 1)
+    return { ...base2, result: "PASSED", exit: 0, passedTests: counts.passed, failedTests: 0, reason: null };
   return unverified("no tests ran", 0);
 }
 function runChild(cmd, args, cwd, seconds, extraEnv) {
   const env = { ...process.env, ...extraEnv, CI: "true" };
-  delete env.CORERIG_SIGNING_KEY;
+  delete env.LYAM_SIGNING_KEY;
   return runGroup(cmd, args, cwd, env, seconds);
 }
 function judge(head, run4) {
-  const base2 = { kind: "corerig.tests", version: 1, head, command: "npm test" };
-  const unverified = (reason, exit = null) => ({ ...base2, result: "UNVERIFIED", exit, passedTests: null, failedTests: null, reason });
+  const base2 = { kind: "lyam.tests", version: 1, head, command: "npm test" };
+  const unverified = (reason, exit = null) => ({
+    ...base2,
+    result: "UNVERIFIED",
+    exit,
+    passedTests: null,
+    failedTests: null,
+    reason
+  });
   if (run4 === null) return unverified("no test command");
   if (run4.exit === null) return unverified(run4.reason ?? "no exit code");
   const counts = countTests(run4.output);
   const passedTests = counts?.passed ?? null;
   const failedTests = counts?.failed ?? null;
-  if (run4.exit !== 0) return { ...base2, result: "FAILED", exit: run4.exit, passedTests, failedTests, reason: `exit ${run4.exit}` };
+  if (run4.exit !== 0)
+    return { ...base2, result: "FAILED", exit: run4.exit, passedTests, failedTests, reason: `exit ${run4.exit}` };
   if (counts === null || counts.passed === 0 && counts.failed === 0) return unverified("no test count found", 0);
-  if (counts.failed > 0) return { ...base2, result: "FAILED", exit: 0, passedTests, failedTests, reason: "tests failed with exit 0" };
+  if (counts.failed > 0)
+    return { ...base2, result: "FAILED", exit: 0, passedTests, failedTests, reason: "tests failed with exit 0" };
   return { ...base2, result: "PASSED", exit: 0, passedTests, failedTests, reason: null };
 }
 var sum = (a, b) => a === null || b === null ? null : a + b;
@@ -27273,7 +27482,7 @@ function combine(head, npm, py) {
   const result = bad ? bad.rec.result : "PASSED";
   const knownFailed = npm.failedTests === null ? py.failedTests : py.failedTests === null ? npm.failedTests : npm.failedTests + py.failedTests;
   return {
-    kind: "corerig.tests",
+    kind: "lyam.tests",
     version: 1,
     head,
     command: "npm test && python3 -m pytest",
@@ -27296,22 +27505,29 @@ async function runTests(io, cwd, opts) {
     return 0;
   }
   if (opts.out === void 0) {
-    io.err("corerig: tests needs --out <file>");
+    io.err("lyam: tests needs --out <file>");
     return 1;
   }
   const head = opts.head === void 0 ? null : commit(cwd, opts.head);
   if (head === null || head !== commit(cwd, "HEAD")) {
-    io.err("corerig: tests needs --head <ref>, the commit checked out in this folder");
+    io.err("lyam: tests needs --head <ref>, the commit checked out in this folder");
     return 1;
   }
   const raw = opts.timeout ?? "600";
   const seconds = /^[0-9]+$/.test(raw) ? Number(raw) : NaN;
   if (!(seconds >= 1 && seconds <= 3600)) {
-    io.err("corerig: --timeout must be a whole number of seconds from 1 to 3600");
+    io.err("lyam: --timeout must be a whole number of seconds from 1 to 3600");
     return 1;
   }
-  const base2 = { kind: "corerig.tests", version: 1, head, command: "npm test" };
-  const noDeps = () => ({ ...base2, result: "UNVERIFIED", exit: null, passedTests: null, failedTests: null, reason: NO_DEPS });
+  const base2 = { kind: "lyam.tests", version: 1, head, command: "npm test" };
+  const noDeps = () => ({
+    ...base2,
+    result: "UNVERIFIED",
+    exit: null,
+    passedTests: null,
+    failedTests: null,
+    reason: NO_DEPS
+  });
   const script = testScript(cwd);
   const npm = script !== null;
   const skip = npm && depsMissing(cwd);
@@ -27340,7 +27556,7 @@ async function runTests(io, cwd, opts) {
         record2 = judge(head, null);
       } else if (csharp.kind === "ambiguous") {
         record2 = {
-          kind: "corerig.tests",
+          kind: "lyam.tests",
           version: 1,
           head,
           command: "dotnet test",
@@ -27351,7 +27567,7 @@ async function runTests(io, cwd, opts) {
           reason: `more than one solution or project file at the top level: ${csharp.names.join(", ")}`
         };
       } else {
-        const resultsDir = mkdtempSync4(join9(tmpdir4(), "corerig-trx-"));
+        const resultsDir = mkdtempSync4(join9(tmpdir4(), "lyam-trx-"));
         try {
           const run4 = await runChild(
             "dotnet",
@@ -27378,7 +27594,7 @@ async function runTests(io, cwd, opts) {
     writeFileSync6(resolve8(cwd, opts.out), `${JSON.stringify(record2)}
 `);
   } catch {
-    io.err("corerig: cannot write the --out file");
+    io.err("lyam: cannot write the --out file");
     return 1;
   }
   return 0;
@@ -27398,7 +27614,7 @@ function readHeadTests(text2, head) {
   try {
     const t = JSON.parse(text2);
     if (t === null || typeof t !== "object" || Array.isArray(t)) return null;
-    if (t.kind !== "corerig.tests" || t.version !== 1 || t.head !== head || t.result !== "PASSED") return null;
+    if (t.kind !== "lyam.tests" || t.version !== 1 || t.head !== head || t.result !== "PASSED") return null;
     if (t.command !== "npm test" && t.command !== "python3 -m pytest") return null;
     if (typeof t.passedTests !== "number" || !Number.isSafeInteger(t.passedTests) || t.passedTests < 0) return null;
     return { command: t.command, passedTests: t.passedTests };
@@ -27464,7 +27680,7 @@ async function runOldCode(args) {
       moved = true;
     }
     const env = { ...process.env, CI: "true" };
-    delete env.CORERIG_SIGNING_KEY;
+    delete env.LYAM_SIGNING_KEY;
     const py = args.headTests.command === "python3 -m pytest";
     if (py) env.PYTHONPATH = pythonPath(tmp, cwd);
     const run4 = py ? await runGroup("python3", ["-m", "pytest"], tmp, env, args.seconds) : await runGroup("npm", ["test"], tmp, env, args.seconds);
@@ -27493,7 +27709,7 @@ async function runOldCode(args) {
 
 // src/prevalidate/proof.ts
 var USAGE5 = [
-  "usage: corerig proof --base <ref> --head <ref> --out <file> [--run-old --head-tests <file> [--wip] [--timeout <s>]]",
+  "usage: lyam proof --base <ref> --head <ref> --out <file> [--run-old --head-tests <file> [--wip] [--timeout <s>]]",
   "  Says when a pull request's tests were written: in the same pull request as the code (same-pr), before it",
   "  (pre-written), or not at all (no-new-tests); no-code when only tests, docs or test config changed. Reads git",
   "  only; base is the merge-base of the two refs. Writes one line of JSON to --out and exits 0, even when unjudged.",
@@ -27569,7 +27785,7 @@ function readHeadTestsFile(path, head) {
   }
 }
 var unjudged = (head, b, reason) => ({
-  kind: "corerig.proof",
+  kind: "lyam.proof",
   version: 1,
   head,
   base: b,
@@ -27587,7 +27803,7 @@ async function runProof(io, cwd, opts) {
     return 0;
   }
   const bad = (flag, why) => {
-    io.err(`corerig: proof --${flag} ${why}`);
+    io.err(`lyam: proof --${flag} ${why}`);
     for (const l of USAGE5) io.err(l);
     return 1;
   };
@@ -27630,9 +27846,9 @@ async function runProof(io, cwd, opts) {
 // src/prevalidate/badge.ts
 import { writeFileSync as writeFileSync9 } from "node:fs";
 var USAGE6 = [
-  "usage: corerig badge --out <file> [--rate --history <file>]",
+  "usage: lyam badge --out <file> [--rate --history <file>]",
   '  Writes a "Verified by lyam" badge (SVG) to --out and prints the README line. With --rate the badge also shows',
-  "  the false-done counts from --history (see `corerig rate`); without it, the rate is never shown."
+  "  the false-done counts from --history (see `lyam rate`); without it, the rate is never shown."
 ];
 var LABEL = "Verified by lyam";
 var esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -27660,14 +27876,14 @@ function runBadge(io, opts) {
     return 0;
   }
   if (opts.out === void 0) {
-    io.err("corerig: badge needs --out <file>");
+    io.err("lyam: badge needs --out <file>");
     USAGE6.forEach(io.err);
     return 1;
   }
   let rate = null;
   if (opts.rate) {
     if (opts.history === void 0) {
-      io.err("corerig: badge --rate needs --history <file>");
+      io.err("lyam: badge --rate needs --history <file>");
       return 1;
     }
     const r = readHistory(opts.history);
@@ -27681,7 +27897,7 @@ function runBadge(io, opts) {
   try {
     writeFileSync9(opts.out, badgeSvg(rate));
   } catch {
-    io.err(`corerig: cannot write --out ${opts.shown ?? opts.out}`);
+    io.err(`lyam: cannot write --out ${opts.shown ?? opts.out}`);
     return 1;
   }
   io.out(`![Verified by lyam](${opts.shown ?? opts.out})`);
@@ -27694,13 +27910,13 @@ import { resolve as resolve11 } from "node:path";
 var EXIT2 = { ok: 0, usage: 1 };
 var FULL_OID2 = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
 var USAGE7 = [
-  "usage: corerig tally --comment <file> --head <commit> --pr <n> --now <time> --comments <file>",
+  "usage: lyam tally --comment <file> --head <commit> --pr <n> --now <time> --comments <file>",
   "                     [--event <file>] [--pulls <file> --details-url <url>] [--summary <file>] [--proof <file>] [--off]",
   "  Keeps this verdict in the comment's hidden history and adds the repo tally line under it (METRICS 6i).",
   "  --comments and --pulls are JSON Lines from GitHub (issue comments, closed pull requests). --off hides the line.",
   "  --proof is the proof record of --head: kept as a hidden line, counted in Details (when the tests were written)."
 ];
-var MARK = "<!-- CoreRig verdict -->";
+var MARK = "<!-- lyam verdict -->";
 var TIME2 = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
 var ENTRY = /^<!-- lyam-entry v1 ([0-9a-f]{40}|[0-9a-f]{64}) (verified|failed|flagged|unverified) (wip|ready) (\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z) -->$/;
 var RULE = /^<!-- lyam-rule v1 ([0-9a-f]{40}|[0-9a-f]{64}) (tests|tamper|weakened-test|scope-creep|other) -->$/;
@@ -27754,7 +27970,7 @@ function readProof(text2, head) {
   } catch {
     return "not JSON";
   }
-  if (!isObject8(x) || x.kind !== "corerig.proof" || x.version !== 1) return "not a proof v1 record";
+  if (!isObject8(x) || x.kind !== "lyam.proof" || x.version !== 1) return "not a proof v1 record";
   if (x.head !== head) return "its head is not --head";
   if (!CLASSES.includes(x.class)) return "unknown class";
   if (!OLD_CODES.includes(x.oldCode)) return "unknown oldCode";
@@ -27965,7 +28181,7 @@ function tallyCli(args, io, cwd) {
     if (BOOLS.includes(name)) b.add(name);
     else if (VALUES.includes(name) && i + 1 < args.length && !v.has(name)) v.set(name, args[++i]);
     else {
-      io.err(`corerig: tally: unexpected ${a}`);
+      io.err(`lyam: tally: unexpected ${a}`);
       USAGE7.forEach(io.err);
       return EXIT2.usage;
     }
@@ -27990,7 +28206,7 @@ function runTally(io, cwd, o) {
     USAGE7.forEach(io.out);
     return EXIT2.ok;
   }
-  const usage = (why) => (io.err(`corerig: tally: ${why}`), USAGE7.forEach(io.err), EXIT2.usage);
+  const usage = (why) => (io.err(`lyam: tally: ${why}`), USAGE7.forEach(io.err), EXIT2.usage);
   if (!o.comment) return usage("--comment <file> is required");
   if (o.head === void 0 || !FULL_OID2.test(o.head)) return usage("--head must be a full commit id (40 or 64 lowercase hex)");
   if (o.pr === void 0 || !/^[1-9][0-9]{0,9}$/.test(o.pr)) return usage("--pr must be a positive integer");
@@ -28001,7 +28217,7 @@ function runTally(io, cwd, o) {
     try {
       return readFileSync11(resolve11(cwd, p), "utf8");
     } catch {
-      io.err(`corerig: cannot read --${flag} ${p}`);
+      io.err(`lyam: cannot read --${flag} ${p}`);
       return null;
     }
   };
@@ -28009,13 +28225,13 @@ function runTally(io, cwd, o) {
   const ctext = text2 === null ? null : read("comments", o.comments);
   if (text2 === null || ctext === null) return EXIT2.usage;
   const comments = jsonLines(ctext, asComment);
-  if (typeof comments === "number") return io.err(`corerig: --comments line ${comments} is not a comment record`), EXIT2.usage;
+  if (typeof comments === "number") return io.err(`lyam: --comments line ${comments} is not a comment record`), EXIT2.usage;
   let pulls = null;
   if (o.pulls !== void 0) {
     const ptext = read("pulls", o.pulls);
     if (ptext === null) return EXIT2.usage;
     const r = jsonLines(ptext, asPull);
-    if (typeof r === "number") return io.err(`corerig: --pulls line ${r} is not a pull request record`), EXIT2.usage;
+    if (typeof r === "number") return io.err(`lyam: --pulls line ${r} is not a pull request record`), EXIT2.usage;
     pulls = r;
   }
   let wip = false;
@@ -28028,7 +28244,7 @@ function runTally(io, cwd, o) {
     } catch {
       ev = null;
     }
-    if (!isObject8(ev)) return io.err(`corerig: --event ${o.event} is not a JSON object`), EXIT2.usage;
+    if (!isObject8(ev)) return io.err(`lyam: --event ${o.event} is not a JSON object`), EXIT2.usage;
     wip = notReady(ev);
   }
   let proof = null;
@@ -28041,7 +28257,7 @@ function runTally(io, cwd, o) {
     } catch {
       why = `cannot read ${o.proof}`;
     }
-    if (proof === null) io.err(`corerig: tally: --proof ignored: ${why}`);
+    if (proof === null) io.err(`lyam: tally: --proof ignored: ${why}`);
   }
   const pr = Number(o.pr);
   const proofsByPr = /* @__PURE__ */ new Map();
@@ -28125,7 +28341,7 @@ function runTally(io, cwd, o) {
         appendFileSync(resolve11(cwd, o.summary), `${details.join("\n")}
 `);
       } catch {
-        io.err(`corerig: cannot write --summary ${o.summary}`);
+        io.err(`lyam: cannot write --summary ${o.summary}`);
       }
     }
   }
@@ -28136,7 +28352,7 @@ function runTally(io, cwd, o) {
     writeFileSync10(resolve11(cwd, o.comment), `${out.join("\n")}
 `);
   } catch {
-    io.err(`corerig: cannot write --comment ${o.comment}`);
+    io.err(`lyam: cannot write --comment ${o.comment}`);
     return EXIT2.usage;
   }
   return EXIT2.ok;
@@ -28209,7 +28425,7 @@ async function namedTests(git2, commit3, lang) {
 }
 
 // src/prevalidate/earlier-tests.ts
-var VERDICT_MARK = "<!-- CoreRig verdict -->";
+var VERDICT_MARK = "<!-- lyam verdict -->";
 var BOT_LOGIN = "github-actions[bot]";
 var VERIFIED_HEADLINE = "🟢 **Verified done**";
 var CAVEAT_LINE = "Names are not proof: a moved or emptied test keeps its name, and a test moved to a path the runner skips looks kept.";
@@ -29023,7 +29239,7 @@ var VALUE_FLAGS = /* @__PURE__ */ new Set([
   "pulls",
   "comments"
 ]);
-var USAGE8 = "usage: corerig erosion --base <commit> --head <commit> --summary <file> [--tests <file>] [--event <file>] [--reviews <file> --commits <file> --permissions <file>] [--pulls <file> --comments <file>]";
+var USAGE8 = "usage: lyam erosion --base <commit> --head <commit> --summary <file> [--tests <file>] [--event <file>] [--reviews <file> --commits <file> --permissions <file>] [--pulls <file> --comments <file>]";
 var isObject9 = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
 function parseArgs(args) {
   const flags = /* @__PURE__ */ new Map();
@@ -29084,7 +29300,7 @@ function readTests2(cwd, file) {
   const passedTests = obj5["passedTests"];
   const failedTests = obj5["failedTests"];
   const reason = obj5["reason"];
-  if (kind !== "corerig.tests" || version !== 1) return null;
+  if (kind !== "lyam.tests" || version !== 1) return null;
   if (typeof head !== "string" || typeof command !== "string") return null;
   if (result !== "PASSED" && result !== "FAILED" && result !== "UNVERIFIED") return null;
   if (exit !== null && exit !== void 0 && typeof exit !== "number") return null;
@@ -29236,7 +29452,7 @@ function langsForCommand(command) {
 }
 async function erosionCli(args, io, cwd) {
   const usage = (why) => {
-    io.err(`corerig: erosion: ${why}`);
+    io.err(`lyam: erosion: ${why}`);
     io.err(USAGE8);
     return 1;
   };
@@ -29322,14 +29538,14 @@ async function erosionCli(args, io, cwd) {
   try {
     appendFileSync2(resolve12(cwd, summary), section, "utf8");
   } catch {
-    io.err("corerig: erosion: cannot append to --summary");
+    io.err("lyam: erosion: cannot append to --summary");
     return 1;
   }
   return 0;
 }
 
 // src/cli/lyam-yml.ts
-var LYAM_TESTS_YML = "# lyam, file 1 of 2: runs each pull request's own tests with a read-only token and keeps the result as a record.\n# Commit it with lyam.yml to your default branch. lyam.yml gives the verdict when this run completes.\nname: lyam-tests\non: [pull_request]\npermissions: {}\nconcurrency:\n  group: lyam-tests-${{ github.event.pull_request.number }}\n  cancel-in-progress: true\njobs:\n  tests:\n    runs-on: ubuntu-latest\n    permissions:\n      contents: read\n    steps:\n      - uses: getlyam/lyam@v1\n        with:\n          mode: tests\n";
+var LYAM_TESTS_YML = "# lyam, file 1 of 2: runs each pull request's own tests with a read-only token and keeps the result as a record.\n# Commit it with lyam.yml to your default branch. lyam.yml gives the verdict when this run completes.\nname: lyam-tests\non:\n  pull_request:\n    types: [opened, synchronize, reopened, ready_for_review]\npermissions: {}\nconcurrency:\n  group: lyam-tests-${{ github.event.pull_request.number }}\n  cancel-in-progress: true\njobs:\n  tests:\n    runs-on: ubuntu-latest\n    permissions:\n      contents: read\n    steps:\n      - uses: getlyam/lyam@v1\n        with:\n          mode: tests\n";
 var LYAM_YML = "# lyam, file 2 of 2: gives the verdict on each pull request once lyam-tests.yml has run. No key: GitHub Actions vouches\n# for it. It runs the copy of this file on your default branch and never runs the pull request's code.\nname: lyam\non:\n  workflow_run:\n    workflows: [lyam-tests]\n    types: [completed]\npermissions: {}\nconcurrency:\n  group: lyam-${{ github.event.workflow_run.head_repository.id }}-${{ github.event.workflow_run.head_branch }}\n  cancel-in-progress: false\njobs:\n  verdict:\n    if: github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.path == '.github/workflows/lyam-tests.yml'\n    runs-on: ubuntu-latest\n    permissions:\n      actions: read\n      contents: read\n      id-token: write\n      pull-requests: write\n    steps:\n      - uses: getlyam/lyam@v1\n        with:\n          mode: verdict\n          settings: ${{ vars.LYAM }}\n";
 
 // src/cli/install-link.ts
@@ -29533,11 +29749,11 @@ function firstLookLines(l) {
   );
   if (l.required === "yes" && l.red.count === 0 && l.red.of > 0)
     lines.push(
-      "Your required checks held. What CoreRig checks beyond CI: it runs the tests where CI does not, says what it could not judge, and signs a receipt a client can check."
+      "Your required checks held. What lyam checks beyond CI: it runs the tests where CI does not, says what it could not judge, and signs a receipt a client can check."
     );
   lines.push(`Could not read: ${l.unread.length === 0 ? "nothing" : l.unread.join("; ")}`);
   lines.push(
-    "A red check here is GitHub's record, not a judgement on the work. Most weeks CoreRig raises no alarm. It speaks up when an agent says done and the tests disagree."
+    "A red check here is GitHub's record, not a judgement on the work. Most weeks lyam raises no alarm. It speaks up when an agent says done and the tests disagree."
   );
   return lines;
 }
@@ -29616,7 +29832,7 @@ function githubGet(token, api = "https://api.github.com") {
   };
 }
 var USAGE9 = [
-  "usage: corerig sniff (--records <file> | --repo <owner>/<name>) [--json]",
+  "usage: lyam sniff (--records <file> | --repo <owner>/<name>) [--json]",
   "  The first look: the last 30 merged pull requests, from GitHub's own record. --repo reads GitHub with",
   "  GITHUB_TOKEN or GH_TOKEN; --records reads a file of the same responses. Runs no tests."
 ];
@@ -29630,18 +29846,18 @@ async function runSniff(io, opts, env = process.env) {
     try {
       records = JSON.parse(readFileSync13(opts.records, "utf8"));
     } catch {
-      io.err(`corerig: cannot read --records ${opts.records}`);
+      io.err(`lyam: cannot read --records ${opts.records}`);
       return 1;
     }
   } else if (opts.repo !== void 0 && /^[\w.-]+\/[\w.-]+$/.test(opts.repo)) {
     const token = env.GITHUB_TOKEN ?? env.GH_TOKEN;
     if (!token) {
-      io.err("corerig: sniff --repo needs GITHUB_TOKEN or GH_TOKEN");
+      io.err("lyam: sniff --repo needs GITHUB_TOKEN or GH_TOKEN");
       return 1;
     }
     records = await gather(opts.repo, githubGet(token));
   } else {
-    io.err("corerig: sniff needs --records <file> or --repo <owner>/<name>");
+    io.err("lyam: sniff needs --records <file> or --repo <owner>/<name>");
     USAGE9.forEach(io.err);
     return 1;
   }
@@ -29666,10 +29882,10 @@ function actionsTokenGetter(env) {
 
 // src/cli/main.ts
 var USAGE10 = [
-  "usage: corerig <command> [options]",
-  "  replay <run> [--expect <sha256>] [--check [--rules <file>]]",
-  "  replay --check <comparison>",
-  "  fork <run> --at <seq>",
+  "usage: lyam <command> [options]",
+  "",
+  "",
+  "",
   "  gate verify [--offline] [--allowed-signers <file>] [--jwks <file>] [--head <commit>] <receipt>",
   "  scan [--base <ref>] [--head <ref>] [--json] [--strict] [--touch <globs>] [--frozen <globs>] [--deletes <file>]",
   "       [--receipt <file>] [--comment <file>] [--key <file>] [--signer <principal>] [--tests <file>]",
@@ -29680,26 +29896,26 @@ var USAGE10 = [
   "  tally --comment <file> --head <commit> --pr <n> --now <time> --comments <file> [--pulls <file> --details-url <url>]",
   "  erosion --base <commit> --head <commit> --summary <file> [--tests <file>] [--event <file>]",
   "          [--reviews <file> --commits <file> --permissions <file>] [--pulls <file> --comments <file>]",
-  "  rate --history <file> [--json]",
+  "",
   "  sniff (--records <file> | --repo <owner>/<name>) [--json]",
-  "  badge --out <file> [--rate --history <file>]",
-  "  install-link --repo <owner>/<name> [--branch <branch>]",
-  "  hosts [--json]",
-  "  doctor [--json]",
-  "  detect [--json]",
-  "  init [--dry-run] [--undo] [--json]",
-  "  hook <tool> <event>",
-  "  session verify <file>",
-  "  session replay <file> --transcript <claude-code-transcript.jsonl>",
-  "  --shadow   init or hook: report, never block",
-  "  --record   init: also create .corerig/sessions/README.md, so hooks record the session",
-  "  run [--fixture <dir>] -- <agent command>   (not built yet)"
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
 ];
 var FOOT = "Project files only; settings in your home folder are not read or written.";
 var SHADOW_LINE = "init: shadow mode, nothing is blocked";
 var INIT_WIRED = ["claude-code", "cursor", "codex"];
 function recordSession(cwd, tool, event, stdin, result) {
-  const dir = join11(cwd, ".corerig", "sessions");
+  const dir = join11(cwd, ".lyam", "sessions");
   try {
     if (!statSync6(dir).isDirectory()) return null;
   } catch {
@@ -29786,7 +30002,7 @@ async function runCli(argv, io) {
   const rawErr = io?.rawStderr ?? ((text2) => void process.stderr.write(text2));
   const ctx = { out, err, cwd: io?.cwd ?? process.cwd(), runsDir: runsDirFrom(process.env, homedir()) };
   const usage = (why) => {
-    err(`corerig: ${why}`);
+    err(`lyam: ${why}`);
     USAGE10.forEach(err);
     return EXIT.usage;
   };
@@ -29868,7 +30084,7 @@ async function runCli(argv, io) {
       const reviewer = d.reviewers.length === 1 ? "reviewer" : "reviewers";
       const families = new Set(d.reviewers.map((r) => r.family).filter((f) => f !== "mixed"));
       const profile = families.size === 0 ? "one" : families.size === 1 ? "two" : "three";
-      out(`CoreRig detect: ${d.hosts.length} ${tool}, ${d.reviewers.length} ${reviewer}, profile ${profile}-model`);
+      out(`lyam detect: ${d.hosts.length} ${tool}, ${d.reviewers.length} ${reviewer}, profile ${profile}-model`);
       d.warnings.forEach((w) => out(`warn: ${w}`));
     }
     return EXIT.ok;
@@ -29917,7 +30133,7 @@ async function runCli(argv, io) {
     const result = hook(tool, positionals[1], stdin, { has: has2, read }, HOSTS, { shadow: flags.has("shadow") });
     const note = ["claude-code", "codex", "cursor", GROK_TOOL].includes(tool) && known ? recordSession(ctx.cwd, tool, positionals[1], stdin, result) : null;
     if (result.stdout) rawOut(result.stdout);
-    if (result.stderr || note) rawErr(`${result.stderr}${note ? `CoreRig: session not recorded (${note})
+    if (result.stderr || note) rawErr(`${result.stderr}${note ? `lyam: session not recorded (${note})
 ` : ""}`);
     return result.exitCode;
   }
@@ -29973,9 +30189,9 @@ async function runCli(argv, io) {
       }
     };
     const has2 = (p) => existsSync8(join11(ctx.cwd, p));
-    const manifestPath = join11(ctx.cwd, ".corerig/init.json");
+    const manifestPath = join11(ctx.cwd, ".lyam/init.json");
     const refuse = (why) => {
-      err(`corerig: init: ${why}`);
+      err(`lyam: init: ${why}`);
       return EXIT.differs;
     };
     if (undo) {
@@ -29983,7 +30199,7 @@ async function runCli(argv, io) {
       try {
         m = JSON.parse(readFileSync14(manifestPath, "utf8"));
       } catch {
-        return refuse(".corerig/init.json is missing or unreadable");
+        return refuse(".lyam/init.json is missing or unreadable");
       }
       const files = Array.isArray(m.files) ? m.files : [];
       const dirs = Array.isArray(m.dirs) ? m.dirs : [];
@@ -30082,18 +30298,18 @@ async function runCli(argv, io) {
       else for (const h of HOSTS) {
         if (!found.includes(h.id)) continue;
         if (INIT_WIRED.includes(h.id) && h.hooks !== null) {
-          out(`${h.name}: CoreRig's hook is in ${h.hooks}`);
+          out(`${h.name}: lyam's hook is in ${h.hooks}`);
           for (const f of findings) if ((f.code === "CR012" || f.code === "CR013") && f.what.startsWith(`${h.name}:`)) out(f.what);
-        } else out(`${h.name}: corerig init does not set up this tool yet`);
+        } else out(`${h.name}: lyam init does not set up this tool yet`);
       }
-      out(planned.length > 0 ? `init: ${planned.length} written, recorded in .corerig/init.json` : "init: nothing to do");
+      out(planned.length > 0 ? `init: ${planned.length} written, recorded in .lyam/init.json` : "init: nothing to do");
       if (shadow && planned.length > 0) out(SHADOW_LINE);
       out(FOOT);
     }
     return EXIT.ok;
   }
   if (command === "run") {
-    err("corerig: run is not built yet (M6b)");
+    usage("unknown command run");
     return EXIT.usage;
   }
   if (command === "replay")
@@ -30156,12 +30372,12 @@ async function runCli(argv, io) {
   return runGateVerify(ctx, { positionals, offline: flags.has("offline"), allowedSigners: value("allowed-signers"), jwks: value("jwks"), head: value("head") });
 }
 var entry = process.argv[1] ? realpathSync(process.argv[1]) : "";
-var here = [fileURLToPath(import.meta.url), fileURLToPath(new URL("../../bin/corerig.js", import.meta.url)), fileURLToPath(new URL("../bin/corerig.js", import.meta.url))];
+var here = [fileURLToPath(import.meta.url), fileURLToPath(new URL("../../bin/lyam.js", import.meta.url)), fileURLToPath(new URL("../bin/lyam.js", import.meta.url))];
 if (here.includes(entry)) {
   runCli(process.argv.slice(2)).then(
     (code18) => void (process.exitCode = code18),
     (error) => {
-      process.stderr.write(`corerig: ${error instanceof Error ? error.message : String(error)}
+      process.stderr.write(`lyam: ${error instanceof Error ? error.message : String(error)}
 `);
       process.exitCode = 1;
     }
