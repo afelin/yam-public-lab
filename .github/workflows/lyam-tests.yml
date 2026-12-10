@@ -1,7 +1,10 @@
+# SPDX-License-Identifier: LicenseRef-lyam-terms
 # lyam, file 1 of 2: runs each pull request's own tests with a read-only token and keeps the result as a record.
 # Commit it with lyam.yml to your default branch. lyam.yml gives the verdict when this run completes.
 name: lyam-tests
-on: [pull_request]
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
 permissions: {}
 concurrency:
   group: lyam-tests-${{ github.event.pull_request.number }}
@@ -12,6 +15,6 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: afelin/yam-public-lab/action@98739ac598da193869629fbf0997e827c1f03c1b
+      - uses: afelin/yam-public-lab/action@ff0ce8b3813cb0a51236b257ab88c767427d723b
         with:
           mode: tests
