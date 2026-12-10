@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-lyam-terms
 # lyam, file 2 of 2: gives the verdict on each pull request once lyam-tests.yml has run. No key: GitHub Actions vouches
 # for it. It runs the copy of this file on your default branch and never runs the pull request's code.
 name: lyam
@@ -19,7 +20,7 @@ jobs:
       id-token: write
       pull-requests: write
     steps:
-      - uses: afelin/yam-public-lab/action@98739ac598da193869629fbf0997e827c1f03c1b
+      - uses: afelin/yam-public-lab/action@a30c2cf08329db6b80030cb77e2729f6ec325b0a
         with:
           mode: verdict
           settings: ${{ vars.LYAM }}
