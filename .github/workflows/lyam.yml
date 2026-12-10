@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-lyam-terms
 # lyam, file 2 of 2: gives the verdict on each pull request once lyam-tests.yml has run. No key: GitHub Actions vouches
 # for it. It runs the copy of this file on your default branch and never runs the pull request's code.
 name: lyam
@@ -6,6 +7,9 @@ on:
     workflows: [lyam-tests]
     types: [completed]
 permissions: {}
+concurrency:
+  group: lyam-${{ github.event.workflow_run.head_repository.id }}-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
 jobs:
   verdict:
     if: github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.path == '.github/workflows/lyam-tests.yml'
@@ -16,7 +20,7 @@ jobs:
       id-token: write
       pull-requests: write
     steps:
-      - uses: afelin/yam-public-lab/action@d948eef6ccedfc75e3018f507b59516635fe27ad
+      - uses: afelin/yam-public-lab/action@ff0ce8b3813cb0a51236b257ab88c767427d723b
         with:
           mode: verdict
           settings: ${{ vars.LYAM }}
