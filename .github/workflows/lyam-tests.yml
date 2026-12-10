@@ -12,6 +12,6 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: afelin/yam-public-lab/action@d948eef6ccedfc75e3018f507b59516635fe27ad
+      - uses: afelin/yam-public-lab/action@98739ac598da193869629fbf0997e827c1f03c1b
         with:
           mode: tests

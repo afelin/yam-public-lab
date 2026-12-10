@@ -6,6 +6,9 @@ on:
     workflows: [lyam-tests]
     types: [completed]
 permissions: {}
+concurrency:
+  group: lyam-${{ github.event.workflow_run.head_repository.id }}-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
 jobs:
   verdict:
     if: github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.path == '.github/workflows/lyam-tests.yml'
@@ -16,7 +19,7 @@ jobs:
       id-token: write
       pull-requests: write
     steps:
-      - uses: afelin/yam-public-lab/action@d948eef6ccedfc75e3018f507b59516635fe27ad
+      - uses: afelin/yam-public-lab/action@98739ac598da193869629fbf0997e827c1f03c1b
         with:
           mode: verdict
           settings: ${{ vars.LYAM }}
