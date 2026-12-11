@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: LicenseRef-lyam-terms
-name: lyam
+name: lyam check
 description: Checks each pull request and posts a verdict signed by GitHub Actions. No key, no setup.
 author: lyam
 branding:
@@ -21,6 +21,10 @@ inputs:
     description: "Time limit for the tests, in minutes (whole number from 1 to 60; default 10)"
     required: false
     default: "10"
+  old-code:
+    description: "on also runs the pull request's new tests once on the code before the change, to show they fail without it (uses more CI minutes); off skips it"
+    required: false
+    default: "off"
 runs:
   using: composite
   steps:
@@ -29,9 +33,11 @@ runs:
       env:
         MODE: ${{ inputs.mode }}
         LYAM_TIMEOUT_MINUTES: ${{ inputs.timeout-minutes }}
+        LYAM_OLD_CODE: ${{ inputs.old-code }}
       run: |
         case "$MODE" in tests|verdict|first-look) ;; *) echo "::error::lyam: mode must be tests, verdict or first-look, not '$MODE'"; exit 1;; esac
         case "$LYAM_TIMEOUT_MINUTES" in ''|[1-9]|[1-5][0-9]|60) ;; *) echo "::error::lyam: timeout-minutes must be a whole number from 1 to 60"; exit 1;; esac
+        case "$LYAM_OLD_CODE" in ''|on|off) ;; *) echo "::error::lyam: old-code must be on or off"; exit 1;; esac
         if [ "$MODE" = first-look ] && [ "$GITHUB_EVENT_NAME" != workflow_dispatch ]; then echo "::error::lyam: the first look runs only on workflow_dispatch, not $GITHUB_EVENT_NAME"; exit 1; fi
         if [ "$MODE" = verdict ] && [ "$GITHUB_EVENT_NAME" != workflow_run ]; then echo "::error::lyam: the verdict runs only on workflow_run, not $GITHUB_EVENT_NAME"; exit 1; fi
         if [ "$MODE" = tests ] && [ "$GITHUB_EVENT_NAME" != pull_request ]; then echo "::error::lyam: the tests run only on pull_request, not $GITHUB_EVENT_NAME"; exit 1; fi
@@ -132,6 +138,7 @@ runs:
         LYAM_PYTHON: ${{ steps.pm.outputs.python }}
         LYAM_NODE: ${{ steps.node.outputs.lyam }}
         LYAM_TIMEOUT_MINUTES: ${{ inputs.timeout-minutes }}
+        LYAM_OLD_CODE: ${{ inputs.old-code }}
       run: |
         cp "$GITHUB_ACTION_PATH/dist/lyam.mjs" "$RUNNER_TEMP/lyam.mjs"
         # A failed install is not a failed test: drop node_modules, so the record says Unverified (not installed).
@@ -149,7 +156,8 @@ runs:
           python3 -m pip show pytest > /dev/null 2>&1 || python3 -m pip install "pytest==9.0.3" || pyfail "pip install pytest"
         fi
         "$LYAM_NODE" "$RUNNER_TEMP/lyam.mjs" tests --head "$PR_HEAD_SHA" --out "$RUNNER_TEMP/lyam-tests.json" --timeout "$(( ${LYAM_TIMEOUT_MINUTES:-10} * 60 ))"
-        "$LYAM_NODE" "$RUNNER_TEMP/lyam.mjs" proof --base "$PR_BASE_SHA" --head "$PR_HEAD_SHA" --out "$RUNNER_TEMP/lyam-proof.json" --run-old --head-tests "$RUNNER_TEMP/lyam-tests.json" --timeout "$(( ${LYAM_TIMEOUT_MINUTES:-10} * 60 ))" || echo "::warning::lyam: proof could not be recorded"
+        old=(); if [ "$LYAM_OLD_CODE" = on ]; then old=(--run-old --head-tests "$RUNNER_TEMP/lyam-tests.json"); fi
+        "$LYAM_NODE" "$RUNNER_TEMP/lyam.mjs" proof --base "$PR_BASE_SHA" --head "$PR_HEAD_SHA" --out "$RUNNER_TEMP/lyam-proof.json" "${old[@]}" --timeout "$(( ${LYAM_TIMEOUT_MINUTES:-10} * 60 ))" || echo "::warning::lyam: proof could not be recorded"
     - if: inputs.mode == 'tests'
       uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
       with:

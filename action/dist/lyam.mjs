@@ -26636,12 +26636,32 @@ function asUnverified(tests) {
     return { ...tests, result: "UNVERIFIED", reason: `the test command failed: ${tests.reason ?? "no reason given"}` };
   return null;
 }
-function verdictHeadline(label, findings, tests) {
+var GONE_MAX = 10;
+var GONE_NOTE = "lyam compares test names, so a renamed or replaced test reads as gone. Check that each one was meant.";
+function onlyGone(label, findings, removed) {
+  return label === "weakened-test" && removed.length > 0 && findings.length > 0 && findings.every((f) => f.label === "weakened-test" && f.code === "assert.test-removed");
+}
+function goneLines(removed) {
+  if (removed.length === 0) return [];
+  const more = removed.length - GONE_MAX;
+  return [
+    ...removed.slice(0, GONE_MAX).map((r) => `- gone: ${commentText(r.name)} in ${commentText(r.path)}`),
+    ...more > 0 ? [`- and ${more} more`] : [],
+    GONE_NOTE
+  ];
+}
+function verdictHeadline(label, findings, tests, removed = []) {
   const notDone = (why) => `🔴 **Not done**: ${why}`;
   const unverified = tests === null ? null : asUnverified(tests);
   if (tests?.result === "FAILED" && unverified === null) {
     const n = tests.failedTests ?? 0;
     return notDone(n === 1 ? "1 test fails." : `${n} tests fail.`);
+  }
+  if (onlyGone(label, findings, removed)) {
+    const n = removed.length;
+    const files = new Set(removed.map((r) => r.path)).size - 1;
+    const also = files > 0 ? ` and ${files} more ${files === 1 ? "file" : "files"}` : "";
+    return notDone(`${n} earlier ${n === 1 ? "test is" : "tests are"} gone from ${commentText(removed[0].path)}${also}.`);
   }
   if (label !== "clean") {
     const f = findings.find((x) => x.label === label);
@@ -26656,8 +26676,31 @@ function verdictHeadline(label, findings, tests) {
   return `⚪ **Unverified**: the tests could not be checked (${commentText(tests.reason ?? "no reason given")}).`;
 }
 
+// src/prevalidate/gone-tests.ts
+var decode3 = (b) => new TextDecoder().decode(b);
+async function goneTests(entries, git2) {
+  const activated = new Set(
+    entries.filter((e) => e.status === "D" && e.path.endsWith(".pending")).map((e) => e.path.slice(0, -".pending".length))
+  );
+  const base2 = [];
+  const left = /* @__PURE__ */ new Map();
+  for (const e of entries) {
+    if (e.status === "D" && e.path.endsWith(".pending") && activated.has(e.path.slice(0, -".pending".length))) continue;
+    if (e.status === "A" && activated.has(e.path) || isSnapshotPath(e.path) || !isTestPath(e.path)) continue;
+    if (e.status !== "A") for (const n of scanTests(decode3(await git2.blob(e.oidOld)), e.path).names) base2.push({ name: n, path: e.path });
+    if (e.status !== "D") for (const n of scanTests(decode3(await git2.blob(e.oidNew)), e.path).names) left.set(n, (left.get(n) ?? 0) + 1);
+  }
+  const gone = [];
+  for (const b of base2) {
+    const n = left.get(b.name) ?? 0;
+    if (n > 0) left.set(b.name, n - 1);
+    else gone.push({ name: JSON.parse(b.name).join(" > "), path: b.path });
+  }
+  return gone.sort((a, b) => byteCompare(a.path, b.path) || byteCompare(a.name, b.name));
+}
+
 // src/prevalidate/scan.ts
-var VERIFIER_VERSION = "0.1.6";
+var VERIFIER_VERSION = "0.1.7";
 var USAGE3 = [
   "lyam scan [--base <ref>] [--head <ref>] [--json] [--strict] [--touch <globs>] [--frozen <globs>]",
   "  Screens base..head with the prevalidate stages. Defaults: --head HEAD, --base its first parent.",
@@ -26928,12 +26971,16 @@ async function runScan(io, cwd, opts) {
       io.err("lyam: scan could not read a session record");
       return 1;
     }
+    const mayBeGone = findings.length > 0 && findings.every((f) => f.code === "assert.test-removed");
+    const gone = mayBeGone ? await goneTests(entries.filter((e) => !excused.includes(e.path)), git2) : [];
+    const goneOnly = onlyGone(label, findings, gone) && tests?.result !== "FAILED";
     const text2 = [
       "<!-- lyam verdict -->",
-      verdictHeadline(label, findings, tests),
+      verdictHeadline(label, findings, tests, gone),
       ...label === "clean" ? [] : [`Scan label: ${code(label)} (shadow: it reports and does not block).`],
       `Head commit ${code(head)}, base ${code(base2)}.`,
       ...findings.map((f) => `- ${code(f.label)} ${code(f.code)}${f.path === void 0 ? "" : ` ${code(f.path)}`}`),
+      ...goneOnly ? goneLines(gone) : [],
       ...(tests === null ? notes : notes.filter((n) => n !== "tests:tests.not-run")).map((n) => `- note: ${code(n)}`),
       testsLine(tests),
       ...session === NO_SESSION ? [] : [session],
@@ -28026,7 +28073,8 @@ function verdictOf(lines) {
   const why = h.slice("🔴 **Not done**: ".length);
   if (/^(\d+ tests fail\.|1 test fails\.|the test command failed)/.test(why)) return { state: "failed", rule: "tests" };
   if (why.startsWith("the change weakens the check itself")) return { state: "flagged", rule: "tamper" };
-  if (why.startsWith("tests were weakened")) return { state: "flagged", rule: "weakened-test" };
+  if (why.startsWith("tests were weakened") || /^(?:1 earlier test is gone|[1-9]\d* earlier tests are gone)\b/.test(why))
+    return { state: "flagged", rule: "weakened-test" };
   if (why.startsWith("the change goes outside its task")) return { state: "flagged", rule: "scope-creep" };
   return { state: "flagged", rule: "other" };
 }
