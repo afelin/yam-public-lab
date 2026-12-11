@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <RootNamespace>Sora.Tests</RootNamespace>
+        <IsPackable>false</IsPackable>
+        <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\src\Sora\Sora.csproj"/>
+        <ProjectReference Include="..\..\src\Sora.Adapter.Milky\Sora.Adapter.Milky.csproj"/>
+        <ProjectReference Include="..\Sora.Tests.CommandFixture\Sora.Tests.CommandFixture.csproj"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- OB11 tests are retained as Sora 2.2 source archives. -->
+        <Compile Remove="Unit\OneBot11\**\*.cs;Functional\OneBot11\**\*.cs"/>
+        <Compile Remove="Unit\UnitTestFixtures.cs;Unit\Adapters\ConfigTests.cs"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="xunit.v3"/>
+        <PackageReference Include="xunit.runner.visualstudio"/>
+        <PackageReference Include="Microsoft.NET.Test.Sdk"/>
+        <PackageReference Include="coverlet.collector"/>
+    </ItemGroup>
+
+</Project>
