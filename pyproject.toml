@@ -1,0 +1,218 @@
+[build-system]
+build-backend = "hatchling.build"
+requires = [
+  "hatch-fancy-pypi-readme>=25.1",
+  "hatch-vcs>=0.5",
+  "hatchling>=1.32.4",
+  "python-sbom[hatch]>=0.1.2",
+]
+
+[project]
+name = "pytest-env"
+import-names = [ "pytest_env" ]
+description = "Set environment variables for pytest sessions."
+keywords = [
+  "env",
+  "environment-variables",
+  "pytest",
+  "pytest-plugin",
+]
+license = "MIT"
+license-files = [ "LICENSE" ]
+maintainers = [
+  { name = "Bernát Gábor", email = "gaborjbernat@gmail.com" },
+]
+requires-python = ">=3.11"
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Framework :: Pytest",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+  "Programming Language :: Python :: Implementation :: CPython",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+  "Topic :: Software Development :: Testing",
+]
+dynamic = [
+  "readme",
+  "version",
+]
+dependencies = [
+  "pytest>=9.1.1",
+  "python-dotenv>=1.2.4",
+]
+urls.Changelog = "https://github.com/pytest-dev/pytest-env/blob/main/CHANGELOG.md"
+urls.Homepage = "https://github.com/pytest-dev/pytest-env"
+urls.Source = "https://github.com/pytest-dev/pytest-env"
+urls.Tracker = "https://github.com/pytest-dev/pytest-env/issues"
+entry-points.pytest11.env = "pytest_env.plugin"
+
+[dependency-groups]
+test = [
+  "covdefaults>=2.3",
+  "coverage>=7.16.2",
+  "pytest-mock>=3.16",
+]
+type = [
+  { include-group = "test" },
+  "ty>=0.0.84",
+]
+build = [
+  "cython>=3",
+  "hatch-fancy-pypi-readme>=25.1",
+  "hatch-vcs>=0.5",
+  "hatchling>=1.32.4",
+  "python-sbom[hatch]>=0.1.2",
+  "setuptools>=80",
+]
+fix = [ "pre-commit-uv>=4.3" ]
+pkg-meta = [
+  "check-wheel-contents>=0.6.3",
+  "twine>=7",
+  "uv>=0.12.22",
+]
+release-news = [
+  "release-creator>=4.1",
+  "towncrier>=26.9",
+]
+release-notes = [
+  "release-creator>=4.1",
+]
+release-prepare = [
+  "prek>=0.5",
+  "release-creator>=4.1",
+  "towncrier>=26.9",
+]
+
+[tool.hatch]
+version.source = "vcs"
+metadata.hooks.fancy-pypi-readme.content-type = "text/markdown"
+metadata.hooks.fancy-pypi-readme.fragments = [ { path = "README.md" } ]
+metadata.hooks.fancy-pypi-readme.substitutions = [
+  { pattern = '''(?x)
+    (?<!!)\[(?P<label>[^\]]+)\]\( # Link text, excluding images
+    (?P<path>CHANGELOG\.md|CONTRIBUTING\.md) # Repository files linked from the README
+    \)
+    ''', replacement = '[\g<label>](https://github.com/pytest-dev/pytest-env/blob/main/\g<path>)' },
+]
+build.hooks.vcs.version-file = "src/pytest_env/version.py"
+build.hooks.python-sbom = {}
+
+[tool.uv]
+dependency-groups.release-news = { requires-python = ">=3.15" }
+dependency-groups.release-notes = { requires-python = ">=3.15" }
+dependency-groups.release-prepare = { requires-python = ">=3.15" }
+
+[tool.ruff]
+line-length = 120
+format.preview = true
+format.docstring-code-line-length = 100
+format.docstring-code-format = true
+lint.select = [
+  "ALL",
+]
+lint.ignore = [
+  "CPY",                                       # No copyright statements
+  "docstring-missing-exception",               # `raises` is not documented in docstring (we prefer minimal docs)
+  "docstring-missing-returns",                 # `return` is not documented in docstring (we prefer minimal docs)
+  "docstring-missing-yields",                  # `yield` is not documented in docstring (we prefer minimal docs)
+  "hardcoded-bind-all-interfaces",             # Possible binding to all interface
+  "incorrect-blank-line-before-class",         # Conflicts with `blank-line-before-class`
+  "missing-trailing-comma",                    # Conflict with formatter
+  "multi-line-summary-first-line",             # Conflicts with `multi-line-summary-second-line`
+  "single-line-implicit-string-concatenation", # Conflict with formatter
+  "undocumented-magic-method",                 # undocumented-public-api (simplint) covers the public API instead
+  "undocumented-public-class",                 # undocumented-public-api (simplint) covers the public API instead
+  "undocumented-public-function",              # undocumented-public-api (simplint) covers the public API instead
+  "undocumented-public-init",                  # undocumented-public-api (simplint) covers the public API instead
+  "undocumented-public-method",                # undocumented-public-api (simplint) covers the public API instead
+  "undocumented-public-nested-class",          # undocumented-public-api (simplint) covers the public API instead
+]
+lint.per-file-ignores."tests/**/*.py" = [
+  "assert",                               # asserts allowed in tests...
+  "D",                                    # don"t care about documentation in tests
+  "FBT",                                  # don"t care about booleans as positional arguments in tests
+  "implicit-namespace-package",           # no implicit namespace
+  "magic-value-comparison",               # Magic value used in comparison, consider replacing with a constant variable
+  "subprocess-without-shell-equals-true", # `subprocess` call: check for execution of untrusted input
+  "too-many-arguments",                   # pytest injects fixtures and parameters as arguments
+  "too-many-positional-arguments",        # pytest injects fixtures and parameters as arguments
+]
+lint.isort = { known-first-party = [
+  "pytest_env",
+], required-imports = [
+  "from __future__ import annotations",
+] }
+lint.preview = true
+
+[tool.codespell]
+builtin = "clear,usage,en-GB_to_en-US"
+write-changes = true
+count = true
+
+[tool.pyproject-fmt]
+max_supported_python = "3.15"
+
+[tool.ty]
+environment.python-version = "3.15"
+
+[tool.coverage]
+run.source = [
+  "pytest_env",
+  "tests",
+]
+run.branch = true
+run.dynamic_context = "test_function"
+run.parallel = true
+run.plugins = [
+  "covdefaults",
+]
+paths.source = [
+  "src",
+  ".tox*/*/lib/python*/site-packages",
+  ".tox*/pypy*/site-packages",
+  ".tox*\\*\\Lib\\site-packages",
+  "*/src",
+  "*\\src",
+]
+report.fail_under = 100
+report.show_missing = true
+html.show_contexts = true
+html.skip_covered = false
+
+[tool.towncrier]
+name = "pytest-env"
+directory = "changelog.d"
+filename = "CHANGELOG.md"
+template = "release_creator.fragments:template.jinja2"
+title_format = false
+type = [
+  { directory = "feature", name = "Added", showcontent = true },
+  { directory = "change", name = "Changes", showcontent = true },
+  { directory = "bugfix", name = "Fixed", showcontent = true },
+  { directory = "doc", name = "Documentation", showcontent = true },
+  { directory = "breaking", name = "Breaking changes", showcontent = true },
+  { directory = "security", name = "Security", showcontent = true },
+  { directory = "performance", name = "Performance", showcontent = true },
+  { directory = "deprecation", name = "Deprecated", showcontent = true },
+  { directory = "removal", name = "Removed", showcontent = true },
+  { directory = "packaging", name = "Packaging", showcontent = true },
+]
+
+[tool.python-sbom]
+supplier = { name = "pytest-dev", url = [ "https://github.com/pytest-dev" ] }
+
+[tool.nab]
+mode = "universal"
+base-group = "project-runtime"
+default-groups = []
+uploaded-prior-to = "P7D"
+decision-order = "stable"
+matrix.python = ">=3.15,<3.16"
+matrix.platforms = [ "linux_x86_64" ]

@@ -1,0 +1,75 @@
+requires = [
+  "tox>=4.64.7",
+  "tox-uv>=1.36.1",
+]
+env_list = [
+  "3.15",
+  "3.14",
+  "3.13",
+  "3.12",
+  "3.11",
+  "3.15t",
+  "fix",
+  "pkg_meta",
+  "type",
+]
+skip_missing_interpreters = true
+
+[env_run_base]
+description = "run the tests with pytest"
+default_base_python = [ "3.15" ]
+package = "wheel"
+wheel_build_env = ".pkg"
+dependency_groups = [ "test" ]
+pass_env = [ "DIFF_AGAINST", "PYTEST_*" ]
+set_env.COVERAGE_FILE = "{env:COVERAGE_FILE:{toxworkdir}{/}.coverage.{envname}}"
+commands = [
+  [ "coverage", "erase" ],
+  [
+    "coverage",
+    "run",
+    "-m",
+    "pytest",
+    "{tty:--color=yes}",
+    "--junitxml",
+    "{toxworkdir}{/}junit.{envname}.xml",
+    "{posargs:tests}",
+  ],
+  [ "coverage", "combine" ],
+  [ "coverage", "report" ],
+  [ "coverage", "html", "-d", "{envtmpdir}{/}htmlcov" ],
+]
+
+[env_pkg_base]
+default_base_python = [ "3.15" ]
+
+[env.fix]
+description = "run static analysis and style checks"
+skip_install = true
+dependency_groups = [ "fix" ]
+pass_env = [ "HOMEPATH", "PROGRAMDATA" ]
+commands = [ [ "pre-commit", "run", "--all-files", "--show-diff-on-failure" ] ]
+
+[env.pkg_meta]
+description = "check that the long description is valid"
+skip_install = true
+dependency_groups = [ "pkg-meta" ]
+commands = [
+  [ "uv", "build", "--sdist", "--wheel", "--out-dir", "{env_tmp_dir}", "." ],
+  [ "twine", "check", "{env_tmp_dir}{/}*" ],
+  [ "check-wheel-contents", "--no-config", "{env_tmp_dir}" ],
+]
+
+[env.type]
+description = "run type check on code base"
+dependency_groups = [ "type" ]
+commands = [ [ "ty", "check", "--output-format", "concise", "--error-on-warning", "." ] ]
+
+[env.dev]
+description = "generate a DEV environment"
+package = "editable"
+dependency_groups = [ "test" ]
+commands = [
+  [ "uv", "pip", "tree" ],
+  [ "python", "-c", "import sys; print(sys.executable)" ],
+]
