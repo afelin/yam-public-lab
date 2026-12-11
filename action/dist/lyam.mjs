@@ -26700,7 +26700,7 @@ async function goneTests(entries, git2) {
 }
 
 // src/prevalidate/scan.ts
-var VERIFIER_VERSION = "0.1.7";
+var VERIFIER_VERSION = "0.1.8";
 var USAGE3 = [
   "lyam scan [--base <ref>] [--head <ref>] [--json] [--strict] [--touch <globs>] [--frozen <globs>]",
   "  Screens base..head with the prevalidate stages. Defaults: --head HEAD, --base its first parent.",
@@ -27297,10 +27297,14 @@ function hasPythonTests(cwd) {
   }
 }
 function countPytest(raw) {
+  const s = pytestSummary(raw);
+  return s === null ? null : { passed: s.passed, failed: s.failed + s.errors };
+}
+function pytestSummary(raw) {
   let found = null;
   for (const m of raw.replace(ANSI, "").matchAll(/^=*\s*((?:\d+ [a-z]+(?:, )?)+) in \d+(?:\.\d+)?s\b.*$/gm)) {
     const n = (re) => [...m[1].matchAll(re)].reduce((a, x) => a + Number(x[1]), 0);
-    found = { passed: n(/(\d+) passed/g), failed: n(/(\d+) failed/g) + n(/(\d+) errors?\b/g) };
+    found = { passed: n(/(\d+) passed/g), failed: n(/(\d+) failed/g), errors: n(/(\d+) errors?\b/g) };
   }
   return found;
 }
@@ -27319,6 +27323,11 @@ function judgePytest(head, run4) {
   if (run4.exit === 5) return unverified("no tests found", 5);
   if (run4.exit >= 2 && run4.exit <= 4)
     return unverified(`pytest stopped before the tests ran (exit ${run4.exit})`, run4.exit);
+  const summary = pytestSummary(run4.output);
+  if (run4.exit !== 0 && summary !== null && summary.errors > 0 && summary.failed === 0) {
+    const errs = summary.errors === 1 ? "1 error" : `${summary.errors} errors`;
+    return unverified(`pytest reported ${errs} in test setup or collection and no failed test`, run4.exit);
+  }
   const counts = countPytest(run4.output);
   const passedTests = counts?.passed ?? null;
   const failedTests = counts?.failed ?? null;
