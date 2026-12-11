@@ -1,0 +1,10 @@
+<p><button id="btn" @onclick="@(HandleClicks ? (Action)IncrementCount : default(Action)!)">Click me</button></p>
+
+@code {
+    public int Counter { get; set; }
+
+    [Parameter]
+    public bool HandleClicks { get; set; } = true;
+
+    void IncrementCount() { Counter++; }
+}

@@ -1,0 +1,14 @@
+@inherits BunitContext
+
+@code
+{
+  [Fact]
+  public void Test()
+  {
+    var lines = new List<string> { "Hello", "World" };
+
+    var cut = Render(@<NonBlazorTypesParams
+                            Numbers="42"
+                            Lines="lines" />);
+  }
+}

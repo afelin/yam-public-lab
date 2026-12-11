@@ -1,0 +1,15 @@
+@inherits BunitContext
+
+@code
+{
+  [Fact]
+  public void Test()
+  {
+    Action<MouseEventArgs> onClickHandler = _ => { };
+    Action onSomethingHandler = () => { };
+
+    var cut = Render(@<EventCallbackParams
+                          OnClick="onClickHandler"
+                          OnSomething="onSomethingHandler" />);
+  }
+}

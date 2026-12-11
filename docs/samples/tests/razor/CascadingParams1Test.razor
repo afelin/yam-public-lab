@@ -1,0 +1,14 @@
+@inherits BunitContext
+
+@code
+{
+  [Fact]
+  public void Test()
+  {
+    var isDarkTheme = true;
+
+    var cut = Render(@<CascadingValue Value="isDarkTheme">
+                        <CascadingParams />
+                      </CascadingValue>);
+  }
+}

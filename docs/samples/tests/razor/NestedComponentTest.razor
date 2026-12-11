@@ -1,0 +1,12 @@
+@inherits BunitContext
+
+@code
+{
+  [Fact]
+  public void Test()
+  {
+    var cut = Render<HelloWorld>(@<Wrapper>
+                                    <HelloWorld />
+                                  </Wrapper>);
+  }
+}

@@ -1,0 +1,14 @@
+@using Microsoft.AspNetCore.Components.Web
+@using Microsoft.JSInterop
+@using Microsoft.Extensions.DependencyInjection
+@using Bunit
+@using Bunit.TestDoubles
+@*#if (testFramework_xunit)*@
+@using Xunit
+@*#elif (testFramework_xunitv3)*@
+@using Xunit
+@*#elif (testFramework_nunit)*@
+@using NUnit.Framework
+@*#elif (testFramework_mstest)*@
+@using Microsoft.VisualStudio.TestTools.UnitTesting
+@*#endif*@

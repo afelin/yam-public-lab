@@ -1,0 +1,12 @@
+@inherits BunitContext
+
+@code
+{
+  [Fact]
+  public void Test()
+  {
+      var cut = Render(@<ChildContentParams>
+                          <Counter />
+                        </ChildContentParams>);
+  }
+}
