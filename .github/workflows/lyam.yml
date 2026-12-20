@@ -16,11 +16,12 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       actions: read
+      checks: write
       contents: read
       id-token: write
       pull-requests: write
     steps:
-      - uses: afelin/yam-public-lab/action@a8b25911ac599ea23952c865beccbbca466ddf97
+      - uses: afelin/yam-public-lab/action@fb2f646db4ad596a9df0ffb67554bc2e0815d7b5
         with:
           mode: verdict
           settings: ${{ vars.LYAM }}
