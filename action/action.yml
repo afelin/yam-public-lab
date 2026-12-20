@@ -184,23 +184,36 @@ runs:
         BASE_REPO_ID: ${{ github.event.repository.id }}
         DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
       run: |
-        skip() { echo "::warning::lyam: $1, so no verdict is posted."; exit 0; }
+        # A stop by design says why on the run page and ends green; a real fault ends the run red.
+        skip() { echo "::notice::lyam: $1, so no verdict is posted."; echo "lyam: $1, so no verdict is posted." >> "$GITHUB_STEP_SUMMARY"; exit 0; }
+        fault() { echo "::error::lyam: $1, so no verdict is posted."; echo "lyam: $1, so no verdict is posted." >> "$GITHUB_STEP_SUMMARY"; exit 1; }
         case "$HEAD_REPO_ID" in ''|*[!0-9]*) skip "the tests run has no head repository (deleted fork?)";; esac
-        case "$BASE_REPO_ID" in ''|*[!0-9]*) skip "this repository's id is unknown";; esac
-        case "$HEAD_SHA" in *[!0-9a-f]*|'') skip "the tests run has no head commit";; esac
-        [ ${#HEAD_SHA} = 40 ] || skip "the tests run has no head commit"
+        case "$BASE_REPO_ID" in ''|*[!0-9]*) fault "this repository's id is unknown";; esac
+        case "$HEAD_SHA" in *[!0-9a-f]*|'') fault "the tests run has no head commit";; esac
+        [ ${#HEAD_SHA} = 40 ] || fault "the tests run has no head commit"
         head="$(python3 -I -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$HEAD_OWNER:$HEAD_BRANCH")"
-        gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&head=$head&per_page=100" > "$RUNNER_TEMP/lyam-open.json" || skip "could not list the open pull requests"
+        gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&head=$head&per_page=100" > "$RUNNER_TEMP/lyam-open.json" || fault "could not list the open pull requests"
         jq -c --argjson base "$BASE_REPO_ID" --argjson repo "$HEAD_REPO_ID" --arg ref "$HEAD_BRANCH" --arg sha "$HEAD_SHA" \
           '[.[] | select(.base.repo.id == $base and .head.repo.id == $repo and .head.ref == $ref and .head.sha == $sha)] | if length == 1 then .[0] else empty end' \
           "$RUNNER_TEMP/lyam-open.json" > "$RUNNER_TEMP/lyam-pr.json"
         [ -s "$RUNNER_TEMP/lyam-pr.json" ] || skip "no open pull request matches this tests run (its branch, repositories and commit), or a newer commit was pushed"
-        [ "$(jq -r .base.ref "$RUNNER_TEMP/lyam-pr.json")" = "$DEFAULT_BRANCH" ] || skip "the pull request does not merge into the default branch $DEFAULT_BRANCH"
+        [ "$(jq -r .base.ref "$RUNNER_TEMP/lyam-pr.json")" = "$DEFAULT_BRANCH" ] || { echo "skipped=$HEAD_SHA" >> "$GITHUB_OUTPUT"; skip "the pull request does not merge into the default branch $DEFAULT_BRANCH"; }
         number="$(jq -r .number "$RUNNER_TEMP/lyam-pr.json")"
-        case "$number" in ''|*[!0-9]*) skip "the pull request has no number";; esac
+        case "$number" in ''|*[!0-9]*) fault "the pull request has no number";; esac
         jq -r '.body // ""' "$RUNNER_TEMP/lyam-pr.json" > "$RUNNER_TEMP/lyam-deletes.txt"
         jq '{pull_request: .}' "$RUNNER_TEMP/lyam-pr.json" > "$RUNNER_TEMP/lyam-event.json"
         printf 'number=%s\nbase=%s\n' "$number" "$DEFAULT_BRANCH" >> "$GITHUB_OUTPUT"
+    - name: Say in the pull request's checks that lyam did not check it
+      if: inputs.mode == 'verdict' && steps.pr.outputs.skipped != ''
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        PR_HEAD_SHA: ${{ steps.pr.outputs.skipped }}
+        DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        DETAILS_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      run: |
+        jq -n --arg b "$DEFAULT_BRANCH" '{conclusion: "skipped", title: ("lyam skipped: this pull request does not merge into " + $b)[0:120], summary: ("lyam checks pull requests that merge into " + $b + ". This one does not, so it has no verdict.")}' > "$RUNNER_TEMP/lyam-check.json"
+        bash "$GITHUB_ACTION_PATH/dist/post-check.sh" "$RUNNER_TEMP/lyam-check.json"
     - name: Say at once that the new commit has no verdict yet
       if: inputs.mode == 'verdict' && steps.pr.outputs.number != ''
       shell: bash
@@ -278,6 +291,7 @@ runs:
         BASE_REF: ${{ steps.pr.outputs.base }}
         TESTS_RESULT: ${{ steps.record.outputs.result }}
         TALLY: ${{ inputs.tally }}
+        DETAILS_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
       run: |
         base="$(git merge-base "origin/$BASE_REF" "$PR_HEAD_SHA")" || { echo "::error::lyam: cannot find the merge base of origin/$BASE_REF and $PR_HEAD_SHA."; exit 1; }
         stop="$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')"
@@ -350,3 +364,6 @@ runs:
         fi
         node "$GITHUB_ACTION_PATH/dist/lyam.mjs" erosion "${eflags[@]}" || echo "::warning::lyam: erosion checks could not be written to the run summary."
         bash "$GITHUB_ACTION_PATH/dist/post-comment.sh" "$RUNNER_TEMP/lyam-comment.md"
+        # The line "lyam" in the pull request's checks: green, red or grey, after the comment is posted.
+        node "$GITHUB_ACTION_PATH/dist/lyam.mjs" check-run --comment "$RUNNER_TEMP/lyam-comment.md" --out "$RUNNER_TEMP/lyam-check.json"
+        bash "$GITHUB_ACTION_PATH/dist/post-check.sh" "$RUNNER_TEMP/lyam-check.json"
