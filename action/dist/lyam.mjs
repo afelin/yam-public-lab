@@ -27969,6 +27969,25 @@ function runBadge(io, opts) {
   return 0;
 }
 
+// src/prevalidate/check-run.ts
+var VERDICTS = [
+  ["**Verified done**", "success"],
+  ["**Not done**", "failure"],
+  ["**Unverified**", "neutral"]
+];
+var isHidden = (line2) => /^<!--.*-->\s*$/.test(line2);
+var cut = (text2, max) => Array.from(text2).slice(0, max).join("").slice(0, max);
+function checkRun(comment) {
+  const lines = comment.split("\n").filter((l) => !isHidden(l));
+  const first = lines[0] ?? "";
+  const rest = first.replace(/^\S+ /u, "");
+  const verdict = rest === first ? void 0 : VERDICTS.find(([word]) => rest.startsWith(word));
+  if (verdict === void 0) throw new Error("lyam: the comment has no verdict line");
+  const title = cut(rest.replace(/\*\*|`/g, "").replace(/[\p{Cc}\p{Cf}]/gu, "").replace(/ +/g, " ").trim(), 120);
+  const summary = lines.filter((l) => !l.startsWith("Receipt:") && !l.startsWith("Check it from a terminal")).map((l) => l.replace(/[\p{Cc}\p{Cf}]/gu, "")).join("\n");
+  return { conclusion: verdict[1], title, summary: cut(summary, 6e4) };
+}
+
 // src/prevalidate/tally.ts
 import { appendFileSync, readFileSync as readFileSync11, writeFileSync as writeFileSync10 } from "node:fs";
 import { resolve as resolve11 } from "node:path";
@@ -29761,7 +29780,7 @@ async function erosionCli(args, io, cwd) {
 
 // src/cli/lyam-yml.ts
 var LYAM_TESTS_YML = "# lyam, file 1 of 2: runs each pull request's own tests with a read-only token and keeps the result as a record.\n# Commit it with lyam.yml to your default branch. lyam.yml gives the verdict when this run completes.\nname: lyam-tests\non:\n  pull_request:\n    types: [opened, synchronize, reopened, ready_for_review]\npermissions: {}\nconcurrency:\n  group: lyam-tests-${{ github.event.pull_request.number }}\n  cancel-in-progress: true\njobs:\n  tests:\n    runs-on: ubuntu-latest\n    permissions:\n      contents: read\n    steps:\n      - uses: getlyam/lyam@v1\n        with:\n          mode: tests\n";
-var LYAM_YML = "# lyam, file 2 of 2: gives the verdict on each pull request once lyam-tests.yml has run. No key: GitHub Actions vouches\n# for it. It runs the copy of this file on your default branch and never runs the pull request's code.\nname: lyam\non:\n  workflow_run:\n    workflows: [lyam-tests]\n    types: [completed]\npermissions: {}\nconcurrency:\n  group: lyam-${{ github.event.workflow_run.head_repository.id }}-${{ github.event.workflow_run.head_branch }}\n  cancel-in-progress: false\njobs:\n  verdict:\n    if: github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.path == '.github/workflows/lyam-tests.yml'\n    runs-on: ubuntu-latest\n    permissions:\n      actions: read\n      contents: read\n      id-token: write\n      pull-requests: write\n    steps:\n      - uses: getlyam/lyam@v1\n        with:\n          mode: verdict\n          settings: ${{ vars.LYAM }}\n";
+var LYAM_YML = "# lyam, file 2 of 2: gives the verdict on each pull request once lyam-tests.yml has run. No key: GitHub Actions vouches\n# for it. It runs the copy of this file on your default branch and never runs the pull request's code.\nname: lyam\non:\n  workflow_run:\n    workflows: [lyam-tests]\n    types: [completed]\npermissions: {}\nconcurrency:\n  group: lyam-${{ github.event.workflow_run.head_repository.id }}-${{ github.event.workflow_run.head_branch }}\n  cancel-in-progress: false\njobs:\n  verdict:\n    if: github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.path == '.github/workflows/lyam-tests.yml'\n    runs-on: ubuntu-latest\n    permissions:\n      actions: read\n      checks: write\n      contents: read\n      id-token: write\n      pull-requests: write\n    steps:\n      - uses: getlyam/lyam@v1\n        with:\n          mode: verdict\n          settings: ${{ vars.LYAM }}\n";
 
 // src/cli/install-link.ts
 var OWNER = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
@@ -30561,6 +30580,12 @@ async function runCli(argv, io) {
     if (positionals.length > 0 || parsed.rest.length > 0) return usage("badge takes no arguments");
     const at2 = (v) => v === void 0 ? void 0 : resolve13(ctx.cwd, v);
     return runBadge(ctx, { out: at2(value("out")), shown: value("out"), history: at2(value("history")), rate: flags.has("rate"), help: flags.has("help") });
+  }
+  if (command === "check-run") {
+    const from = value("comment"), to = value("out");
+    if (positionals.length > 0 || parsed.rest.length > 0 || !from || !to) return usage("check-run needs --comment <file> and --out <file>");
+    writeFileSync11(resolve13(ctx.cwd, to), JSON.stringify(checkRun(readFileSync14(resolve13(ctx.cwd, from), "utf8"))));
+    return EXIT.ok;
   }
   if (command === "void") {
     if (positionals.length > 0 || parsed.rest.length > 0) return usage("void takes no arguments");
