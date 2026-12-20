@@ -30264,6 +30264,7 @@ async function runCli(argv, io) {
     badge: { values: ["out", "history"], bools: ["rate", "help"] },
     "install-link": { values: ["repo", "branch"], bools: [] },
     void: { values: ["head", "comment"], bools: ["help"] },
+    "check-run": { values: ["comment", "out"], bools: ["help"] },
     run: { values: ["fixture"], bools: [] },
     hosts: { values: [], bools: ["json"] },
     doctor: { values: [], bools: ["json"] },
