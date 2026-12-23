@@ -1,0 +1,78 @@
+name: xos-shells
+# The README's two steps, typed the way a reader would, in every stock shell of each system:
+#   1. save GitHub Actions' published key set to a file
+#   2. node dist/lyam.mjs gate verify --jwks <keys> "<receipt link>"
+# Then: the same receipt with exactly one character changed must be refused (exit 4), at every position.
+on:
+  push:
+    branches: [claude/project-thread-9hx6gy]
+    paths: [xos/**, .github/workflows/xos-shells.yml]
+permissions:
+  contents: read
+jobs:
+  shells:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node: ["22", "26"]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      # The literal command line a reader pastes, written into one script per shell, so the shell's own quoting
+      # rules meet the real link (no variable in between).
+      - name: write the pasted command for each shell
+        shell: bash
+        run: |
+          set -eu
+          mkdir -p dist && cp xos/lyam.mjs dist/lyam.mjs
+          link="$(tr -d '\r\n' < xos/receipt.txt)"
+          url=https://token.actions.githubusercontent.com/.well-known/jwks
+          printf 'curl -sS -o keys-sh.json %s\nnode dist/lyam.mjs gate verify --jwks keys-sh.json "%s"\n' "$url" "$link" > paste.sh
+          printf 'curl.exe -sS -o keys-ps.json %s\r\nif ($LASTEXITCODE -ne 0) { exit 1 }\r\nnode dist/lyam.mjs gate verify --jwks keys-ps.json "%s"\r\nexit $LASTEXITCODE\r\n' "$url" "$link" > paste.ps1
+          printf '@echo off\r\ncurl -sS -o keys-cmd.json %s || exit /b 1\r\nnode dist\\lyam.mjs gate verify --jwks keys-cmd.json "%s"\r\nexit /b %%ERRORLEVEL%%\r\n' "$url" "$link" > paste.cmd
+      - name: bash
+        shell: bash
+        run: bash paste.sh | tee out.txt && grep -q '^verdict: PASSED for commit ' out.txt
+      - name: zsh (macOS default shell)
+        if: runner.os == 'macOS'
+        shell: bash
+        run: zsh paste.sh | tee out.txt && grep -q '^verdict: PASSED for commit ' out.txt
+      - name: cmd.exe
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: |
+          call paste.cmd > out-cmd.txt
+          if errorlevel 1 exit /b 1
+          type out-cmd.txt
+          findstr /b /c:"verdict: PASSED for commit " out-cmd.txt
+      - name: PowerShell 7
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $o = ./paste.ps1; $o
+          if ($LASTEXITCODE -ne 0 -or -not ("$o" -match '^verdict: PASSED for commit ')) { exit 1 }
+      - name: Windows PowerShell 5.1
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $o = ./paste.ps1; $o
+          if ($LASTEXITCODE -ne 0 -or -not ("$o" -match '^verdict: PASSED for commit ')) { exit 1 }
+      - name: one changed character is refused, at every position (stored keys)
+        shell: bash
+        run: node xos/sweep.mjs dist/lyam.mjs xos/jwks.json xos/receipt.txt sweep.json ${{ matrix.node == '22' && '1' || '53' }}
+      # Not in the README: a receipt saved to a file by the shell's own redirect. Reported, never fails the job.
+      - name: info only, receipt saved with the shell redirect (Windows PowerShell 5.1 writes UTF-16)
+        if: runner.os == 'Windows'
+        shell: powershell
+        continue-on-error: true
+        run: |
+          (Get-Content xos/receipt.txt -Raw).Trim() > saved.txt
+          node dist/lyam.mjs gate verify --jwks xos/jwks.json saved.txt
+          Write-Output "INFO exit code for a UTF-16 receipt file: $LASTEXITCODE"
+          exit 0
