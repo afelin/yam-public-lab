@@ -1,0 +1,38 @@
+name: xos-receipt
+on:
+  push:
+    branches: [claude/project-thread-4jy7xi]
+    paths: [xos/**, .github/workflows/xos-receipt.yml]
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node: ["22", "24"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - name: receipt from a file, link as argument, and a changed receipt must fail
+        shell: bash
+        run: |
+          set -u
+          node xos/lyam.mjs --help | head -3
+          link="$(cat xos/receipt.txt)"
+          node xos/lyam.mjs gate verify --jwks xos/jwks.json "$link"
+          node xos/lyam.mjs gate verify --jwks xos/jwks.json xos/receipt.txt
+          bad="${link%?????}AAAAA"
+          if node xos/lyam.mjs gate verify --jwks xos/jwks.json "$bad"; then echo "::error::changed receipt passed"; exit 1; else echo "changed receipt rejected (exit $?)"; fi
+      - name: same from PowerShell (Windows only)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $link = Get-Content xos/receipt.txt -Raw
+          node xos/lyam.mjs gate verify --jwks xos/jwks.json $link.Trim()
+          if ($LASTEXITCODE -ne 0) { exit 1 }
