@@ -23,7 +23,7 @@ jobs:
       pull-requests: write
       statuses: write
     steps:
-      - uses: afelin/yam-public-lab/action@ddc39bfc05aad0997e90df88b4f22dd2674131a8
+      - uses: afelin/yam-public-lab/action@6174994f7d726e90829b3413a8dd8722b225194a
         with:
           mode: verdict
           settings: ${{ vars.LYAM }}
