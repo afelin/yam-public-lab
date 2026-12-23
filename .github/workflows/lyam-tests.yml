@@ -12,9 +12,10 @@ concurrency:
 jobs:
   tests:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: read
     steps:
-      - uses: afelin/yam-public-lab/action@457fb15bc6cb2489be4e7f1f0a234a6511c04590
+      - uses: afelin/yam-public-lab/action@ddc39bfc05aad0997e90df88b4f22dd2674131a8
         with:
           mode: tests
