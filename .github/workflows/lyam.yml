@@ -21,6 +21,7 @@ jobs:
       contents: read
       id-token: write
       pull-requests: write
+      statuses: write
     steps:
       - uses: afelin/yam-public-lab/action@ddc39bfc05aad0997e90df88b4f22dd2674131a8
         with:
