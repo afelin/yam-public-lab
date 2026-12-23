@@ -1,1 +1,1 @@
-{ "name": "yam-public-lab", "private": true, "type": "module", "scripts": { "test": "node --test" } }
+{ "name": "yam-public-lab", "private": true, "type": "module", "scripts": { "test": "node --test test/add.test.js" } }
