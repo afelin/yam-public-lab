@@ -23,7 +23,7 @@ jobs:
         shell: bash
         run: |
           set -u
-          node xos/lyam.mjs --help | head -3
+          node xos/lyam.mjs --help > /dev/null
           link="$(cat xos/receipt.txt)"
           node xos/lyam.mjs gate verify --jwks xos/jwks.json "$link"
           node xos/lyam.mjs gate verify --jwks xos/jwks.json xos/receipt.txt
