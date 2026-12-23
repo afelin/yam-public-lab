@@ -1,1 +1,11 @@
-{ "name": "yam-public-lab", "private": true, "type": "module", "scripts": { "test": "node --test" } }
+{
+  "name": "yam-public-lab",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "is-odd": "3.0.1"
+  }
+}
