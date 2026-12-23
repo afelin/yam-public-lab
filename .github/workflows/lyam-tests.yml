@@ -18,3 +18,4 @@ jobs:
       - uses: afelin/yam-public-lab/action@457fb15bc6cb2489be4e7f1f0a234a6511c04590
         with:
           mode: tests
+          timeout-minutes: 20
