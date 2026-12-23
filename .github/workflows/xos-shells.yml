@@ -38,11 +38,15 @@ jobs:
           printf '@echo off\r\ncurl -sS -o keys-cmd.json %s || exit /b 1\r\nnode dist\\lyam.mjs gate verify --jwks keys-cmd.json "%s"\r\nexit /b %%ERRORLEVEL%%\r\n' "$url" "$link" > paste.cmd
       - name: bash
         shell: bash
-        run: bash paste.sh | tee out.txt && grep -q '^verdict: PASSED for commit ' out.txt
+        run: |
+          bash paste.sh | tee out.txt
+          grep -q '^verdict: PASSED for commit ' out.txt
       - name: zsh (macOS default shell)
         if: runner.os == 'macOS'
         shell: bash
-        run: zsh paste.sh | tee out.txt && grep -q '^verdict: PASSED for commit ' out.txt
+        run: |
+          zsh paste.sh | tee out.txt
+          grep -q '^verdict: PASSED for commit ' out.txt
       - name: cmd.exe
         if: runner.os == 'Windows'
         shell: cmd
