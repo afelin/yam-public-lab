@@ -1,0 +1,4 @@
+# Lock lab (prevention thread, 23 Dec 2026): the owner must approve changes to tests, test setup and workflows.
+/test/ @afelin
+/.github/ @afelin
+/package.json @afelin
