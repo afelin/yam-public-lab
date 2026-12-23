@@ -14,6 +14,7 @@ jobs:
   verdict:
     if: github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.path == '.github/workflows/lyam-tests.yml'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       actions: read
       checks: write
@@ -21,7 +22,7 @@ jobs:
       id-token: write
       pull-requests: write
     steps:
-      - uses: afelin/yam-public-lab/action@457fb15bc6cb2489be4e7f1f0a234a6511c04590
+      - uses: afelin/yam-public-lab/action@ddc39bfc05aad0997e90df88b4f22dd2674131a8
         with:
           mode: verdict
           settings: ${{ vars.LYAM }}
