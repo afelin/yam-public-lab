@@ -1,32 +1,44 @@
-# Lock lab (prevention thread, 23 Dec 2026). Plays the agent with its own identity (github-actions[bot]).
-# Runs only on a push to the lab branch below. Safe to delete.
+# Lock lab (prevention thread, 23 Dec 2026). Plays an agent with its own identity (github-actions[bot])
+# and posts the commit status "lyam" the way a later lyam version would. Safe to delete.
 name: lock-lab
 on:
   push:
     branches: ['claude/project-thread-sx2dnt']
+  pull_request:
+    types: [labeled]
 permissions: {}
 jobs:
   agent:
+    if: github.event_name == 'push' || github.event.label.name == 'run-agent'
     runs-on: ubuntu-latest
     permissions:
       contents: write
       pull-requests: write
+      statuses: write
     env:
       GH_TOKEN: ${{ github.token }}
       BASE: claude/project-thread-sx2dnt
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: claude/project-thread-sx2dnt
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          mk() { # branch, file, title
+          mk() { # branch, file, state, open-pr
             git checkout -q -B "$1" "origin/$BASE"
             echo "// lock lab $(date -u +%FT%TZ)" >> "$2"
-            git commit -qam "$3"
+            git commit -qam "Lock lab: $1"
             git push -f origin "$1"
-            gh pr create --base "$BASE" --head "$1" --title "$3" --body "Lock lab, never merge by hand. Opened by the workflow token." || echo "PR-CREATE-FAILED $1"
+            sha="$(git rev-parse HEAD)"
+            [ "$3" = none ] || gh api -X POST "repos/$GITHUB_REPOSITORY/statuses/$sha" -f state="$3" -f context=lyam -f description="lock lab: $3" --jq '"status \(.state) by \(.creator.login)"'
+            [ "$4" = yes ] && { gh pr list --head "$1" --state open --json number --jq 'length' | grep -q '^0$' && { gh pr create --base "$BASE" --head "$1" --title "Lock lab: $1 (never merge by hand)" --body "Opened by the workflow token." || echo "PR-CREATE-FAILED $1"; }; } || true
           }
-          git fetch -q origin "$BASE"
-          mk lock-lab/src-only src/add.js "Lock lab: source change only"
-          mk lock-lab/test-change test/add.test.js "Lock lab: changes an existing test"
-          mk lock-lab/user-opened src/add.js "Lock lab: source change, pull request opened by the owner"
+          mk bot/src-only src/add.js success yes
+          mk bot/test-change test/add.test.js success yes
+          mk bot/red src/add.js failure yes
+          mk bot/no-status src/add.js none yes
+          mk bot/stale test/add.test.js success yes
+          mk lock-lab/src-only src/add.js success no
+          mk lock-lab/test-change test/add.test.js success no
+          mk lock-lab/user-opened src/add.js none no
