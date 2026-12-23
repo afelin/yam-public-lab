@@ -298,10 +298,34 @@ runs:
         TESTS_URL: ${{ github.event.workflow_run.html_url }}
       run: |
         base="$(git merge-base "origin/$BASE_REF" "$PR_HEAD_SHA")" || { echo "::error::lyam: cannot find the merge base of origin/$BASE_REF and $PR_HEAD_SHA."; exit 1; }
+        # Reviews, commits and earlier merged pull requests: the scan uses them for approval lines and the pass count, and the
+        # erosion checks reuse them. A read that fails leaves its group out, so the verdict still comes.
+        author="$(jq -r '.user.login // empty' "$RUNNER_TEMP/lyam-pr.json" 2>/dev/null || true)"
+        sflags=(); hflags=()
+        since="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/lyam.yml" --jq .created_at 2>/dev/null || true)"
+        case "$since" in [0-9][0-9][0-9][0-9]-*) since="&since=$since";; *) since="";; esac
+        reviews="$RUNNER_TEMP/lyam-reviews.jsonl"; commits="$RUNNER_TEMP/lyam-commits.jsonl"; perms="$RUNNER_TEMP/lyam-permissions.json"
+        if gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/reviews?per_page=100" --jq '.[] | {user: {login: (.user.login // ""), type: (.user.type // "")}, state: (.state // ""), commit_id: (.commit_id // ""), body, submitted_at: (.submitted_at // "")} | tojson' > "$reviews" 2>/dev/null \
+          && gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/commits?per_page=100" --jq '.[] | {author: (if (.author.login? | type) == "string" then {login: .author.login} else null end), committer: (if (.committer.login? | type) == "string" then {login: .committer.login} else null end)} | tojson' > "$commits" 2>/dev/null; then
+          if jq -r '.user.login | select(length > 0)' "$reviews" | sort -u | while IFS= read -r login; do
+            enc="$(jq -rn --arg u "$login" '$u | @uri')"
+            perm="$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$enc/permission" --jq 'if (.permission | type) == "string" then .permission else empty end' 2>/dev/null || true)"
+            if [ -n "$perm" ]; then jq -nc --arg k "$login" --arg v "$perm" '{key: $k, value: $v}'; fi
+          done | jq -s 'from_entries' > "$perms"; then
+            hflags+=(--reviews "$reviews" --commits "$commits" --permissions "$perms")
+            if [ -n "$author" ]; then sflags+=(--reviews "$reviews" --commits "$commits" --permissions "$perms" --pr-author "$author"); fi
+          fi
+        fi
+        epulls="$RUNNER_TEMP/lyam-erosion-pulls.jsonl"; ecomments="$RUNNER_TEMP/lyam-erosion-comments.jsonl"
+        if gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=closed&per_page=100" --jq '.[] | {number, merged_at, merge_commit_sha, base: {ref: (.base.ref // "")}, head: {sha: (.head.sha // "")}} | tojson' > "$epulls" 2>/dev/null \
+          && gh api --paginate "repos/$GITHUB_REPOSITORY/issues/comments?per_page=100$since" --jq '.[] | select(.user.login == "github-actions[bot]" and ((.body // "") | startswith("<!-- lyam verdict -->"))) | {issue_url, user: {login: .user.login, type: (.user.type // "")}, body} | tojson' > "$ecomments" 2>/dev/null; then
+          hflags+=(--pulls "$epulls" --comments "$ecomments")
+          sflags+=(--count-pulls "$epulls" --count-comments "$ecomments" --base-ref "$BASE_REF")
+        fi
         stop="$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')"
         echo "::stop-commands::$stop"
         printf '%s\n' "$TESTS_RESULT" > "$RUNNER_TEMP/lyam-tests.json"
-        node "$GITHUB_ACTION_PATH/dist/lyam.mjs" scan --github-oidc --receipt "$RUNNER_TEMP/lyam-receipt.txt" --comment "$RUNNER_TEMP/lyam-comment.md" --base "$base" --head "$PR_HEAD_SHA" --deletes "$RUNNER_TEMP/lyam-deletes.txt" --tests "$RUNNER_TEMP/lyam-tests.json" --tests-url "$TESTS_URL"
+        node "$GITHUB_ACTION_PATH/dist/lyam.mjs" scan --github-oidc --receipt "$RUNNER_TEMP/lyam-receipt.txt" --comment "$RUNNER_TEMP/lyam-comment.md" --base "$base" --head "$PR_HEAD_SHA" --deletes "$RUNNER_TEMP/lyam-deletes.txt" --tests "$RUNNER_TEMP/lyam-tests.json" --tests-url "$TESTS_URL" "${sflags[@]}"
         echo "::$stop::"
         # This pull request's earlier verdicts carry its history in hidden lines: read them before the comment is replaced.
         mine="$RUNNER_TEMP/lyam-mine.jsonl"; all="$RUNNER_TEMP/lyam-all.jsonl"; pulls="$RUNNER_TEMP/lyam-pulls.jsonl"
@@ -317,15 +341,13 @@ runs:
         bash "$GITHUB_ACTION_PATH/dist/post-check.sh" "$RUNNER_TEMP/lyam-check.json"
         # The commit status "lyam", which a branch rule can require; silent when the job may not write statuses. A refused status never stops the tally: a missing status already holds the merge.
         bash "$GITHUB_ACTION_PATH/dist/post-status.sh" "$RUNNER_TEMP/lyam-check.json" || true
-        # The tally (METRICS 6i): this pull request's own history must be read; the repo-wide read may fail, and then
+        # The tally: this pull request's own history must be read; the repo-wide read may fail, and then
         # the verdict is posted without the tally line.
         # On workflow_run the event file is the tests run, not the pull request: point the tally at the pull request as read
         # from the API (step pr), so it still knows the pull request's state.
         GITHUB_EVENT_PATH="$RUNNER_TEMP/lyam-event.json"
         flags=(--comment "$RUNNER_TEMP/lyam-comment.md" --head "$PR_HEAD_SHA" --pr "$PR_NUMBER" --now "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --event "$GITHUB_EVENT_PATH" --proof "$RUNNER_TEMP/lyam-proof.json")
         if [ "$TALLY" = off ] || [ "$TALLY" = false ]; then flags+=(--off); fi
-        since="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/lyam.yml" --jq .created_at 2>/dev/null || true)"
-        case "$since" in [0-9][0-9][0-9][0-9]-*) since="&since=$since";; *) since="";; esac
         if gh api --paginate "repos/$GITHUB_REPOSITORY/issues/comments?per_page=100$since" --jq "$pick" > "$all" 2>/dev/null \
           && gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=closed&per_page=100" --jq '.[] | {number, merged_at, merge_commit_sha, body, user: .user.login, head: {sha: (.head.sha // "")}} | tojson' > "$pulls" 2>/dev/null; then
           cat "$mine" >> "$all"
@@ -360,22 +382,6 @@ runs:
           node "$GITHUB_ACTION_PATH/dist/lyam.mjs" tally "${flags[@]}" --comments "$mine"
         fi
         # Report-only erosion checks for the run's Details page (never changes the verdict or PR text).
-        eflags=(--base "$base" --head "$PR_HEAD_SHA" --summary "$GITHUB_STEP_SUMMARY" --tests "$RUNNER_TEMP/lyam-tests.json" --event "$GITHUB_EVENT_PATH")
-        reviews="$RUNNER_TEMP/lyam-reviews.jsonl"; commits="$RUNNER_TEMP/lyam-commits.jsonl"; perms="$RUNNER_TEMP/lyam-permissions.json"
-        if gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/reviews?per_page=100" --jq '.[] | {user: {login: (.user.login // ""), type: (.user.type // "")}, state: (.state // ""), commit_id: (.commit_id // ""), body, submitted_at: (.submitted_at // "")} | tojson' > "$reviews" 2>/dev/null \
-          && gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/commits?per_page=100" --jq '.[] | {author: (if (.author.login? | type) == "string" then {login: .author.login} else null end), committer: (if (.committer.login? | type) == "string" then {login: .committer.login} else null end)} | tojson' > "$commits" 2>/dev/null; then
-          if jq -r '.user.login | select(length > 0)' "$reviews" | sort -u | while IFS= read -r login; do
-            enc="$(jq -rn --arg u "$login" '$u | @uri')"
-            perm="$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$enc/permission" --jq 'if (.permission | type) == "string" then .permission else empty end' 2>/dev/null || true)"
-            if [ -n "$perm" ]; then jq -nc --arg k "$login" --arg v "$perm" '{key: $k, value: $v}'; fi
-          done | jq -s 'from_entries' > "$perms"; then
-            eflags+=(--reviews "$reviews" --commits "$commits" --permissions "$perms")
-          fi
-        fi
-        epulls="$RUNNER_TEMP/lyam-erosion-pulls.jsonl"; ecomments="$RUNNER_TEMP/lyam-erosion-comments.jsonl"
-        if gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=closed&per_page=100" --jq '.[] | {number, merged_at, merge_commit_sha, head: {sha: (.head.sha // "")}} | tojson' > "$epulls" 2>/dev/null \
-          && gh api --paginate "repos/$GITHUB_REPOSITORY/issues/comments?per_page=100$since" --jq '.[] | select(.user.login == "github-actions[bot]" and ((.body // "") | startswith("<!-- lyam verdict -->"))) | {issue_url, user: {login: .user.login, type: (.user.type // "")}, body} | tojson' > "$ecomments" 2>/dev/null; then
-          eflags+=(--pulls "$epulls" --comments "$ecomments")
-        fi
+        eflags=(--base "$base" --head "$PR_HEAD_SHA" --summary "$GITHUB_STEP_SUMMARY" --tests "$RUNNER_TEMP/lyam-tests.json" --event "$RUNNER_TEMP/lyam-event.json" "${hflags[@]}")
         node "$GITHUB_ACTION_PATH/dist/lyam.mjs" erosion "${eflags[@]}" || echo "::warning::lyam: erosion checks could not be written to the run summary."
         bash "$GITHUB_ACTION_PATH/dist/post-comment.sh" "$RUNNER_TEMP/lyam-comment.md"
